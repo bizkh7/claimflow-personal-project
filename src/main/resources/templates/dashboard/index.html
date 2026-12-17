@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headFragment(#{dash.heading})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbarFragment}"></header>
+
+<main class="sh-container">
+    <div class="sh-page-header">
+        <div>
+            <h1 class="sh-page-title" th:text="#{dash.heading}">案件概要</h1>
+            <p class="sh-page-desc">
+                <span th:text="${currentMember.getDisplayBranch(lang)}"></span>
+                <span> · </span>
+                <span th:text="${currentMember.getDisplayName(lang)}"></span>
+            </p>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+            <div class="sh-segmented">
+                <a th:href="@{/(scope='all')}" class="sh-seg-item"
+                   th:classappend="${scope == 'all' ? 'active' : ''}" th:text="#{dash.scope.all}">全案件</a>
+                <a th:href="@{/(scope='mine')}" class="sh-seg-item"
+                   th:classappend="${scope == 'mine' ? 'active' : ''}" th:text="#{dash.scope.mine}">担当分</a>
+            </div>
+            <a th:if="${isAdmin}" th:href="@{/admin/cases/new}" class="btn" data-size="sm" th:text="#{nav.newCase}">案件登録</a>
+        </div>
+    </div>
+
+    <!-- 4 Minimal Shadcn Metric Cards (No charts, no clutter) -->
+    <section class="sh-metrics-grid">
+        <a th:href="@{/cases(mine=${scope == 'mine'})}" class="sh-metric-card">
+            <span class="sh-metric-label" th:text="#{dash.card.total}">総案件数</span>
+            <span class="sh-metric-value" th:text="${summary.totalCount}">12</span>
+            <span class="sh-metric-sub"
+                  th:text="${lang == 'ja' ? '登録済みの全事故案件' : '등록된 전체 배상 사건'}"></span>
+        </a>
+
+        <a th:href="@{/cases(status='INVESTIGATING', mine=${scope == 'mine'})}" class="sh-metric-card">
+            <span class="sh-metric-label" th:text="#{dash.card.received}">調査進行中</span>
+            <span class="sh-metric-value"
+                  th:text="${summary.receivedCount + summary.investigatingCount + summary.supplementReqCount}">5</span>
+            <span class="sh-metric-sub">
+                <span th:text="(${lang == 'ja' ? '受付 ' : '접수 '}) + ${summary.receivedCount} + ' · ' + (${lang == 'ja' ? '調査 ' : '조사 '}) + ${summary.investigatingCount}"></span>
+                <span th:if="${summary.supplementReqCount > 0}" style="color:#dc2626;"
+                      th:text="' · ' + (${lang == 'ja' ? '差戻し ' : '보완 '}) + ${summary.supplementReqCount}"></span>
+            </span>
+        </a>
+
+        <a th:href="@{/cases(status='REVIEW_WAITING', mine=${scope == 'mine'})}" class="sh-metric-card">
+            <span class="sh-metric-label" th:text="#{dash.card.waiting}">審査待ち・審査中</span>
+            <span class="sh-metric-value"
+                  th:text="${summary.reviewWaitingCount + summary.underReviewCount}">4</span>
+            <span class="sh-metric-sub">
+                <span th:text="(${lang == 'ja' ? '待機 ' : '대기 '}) + ${summary.reviewWaitingCount} + ' · ' + (${lang == 'ja' ? '審査中 ' : '심사중 '}) + ${summary.underReviewCount}"></span>
+                <span th:if="${summary.overdueCount > 0}" style="color:#dc2626;"
+                      th:text="' · ' + (${lang == 'ja' ? '期限超過 ' : '기한초과 '}) + ${summary.overdueCount}"></span>
+            </span>
+        </a>
+
+        <a th:href="@{/cases(status='APPROVED', mine=${scope == 'mine'})}" class="sh-metric-card">
+            <span class="sh-metric-label" th:text="#{dash.card.approved}">承認完了</span>
+            <span class="sh-metric-value" th:text="${summary.approvedCount}">3</span>
+            <span class="sh-metric-sub"
+                  th:text="${lang == 'ja' ? '査定確定・終結案件' : '사정 확정 및 종결 건'}"></span>
+        </a>
+    </section>
+
+    <!-- Single Clean Active Worklist Table -->
+    <section class="sh-surface">
+        <div style="padding: 16px 20px; border-bottom: 1px solid #e4e4e7; display:flex; align-items:center; justify-content:space-between;">
+            <h2 style="margin:0; font-size:15px; font-weight:600;" th:text="#{dash.urgent.title}">対応中の案件</h2>
+            <a th:href="@{/cases}" class="btn" data-variant="ghost" data-size="sm"
+               th:text="${lang == 'ja' ? 'すべての案件 →' : '전체 목록 →'}"></a>
+        </div>
+
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th th:text="${lang == 'ja' ? '案件番号' : '사건번호'}"></th>
+                    <th th:text="${lang == 'ja' ? '保険会社' : '보험사'}"></th>
+                    <th th:text="${lang == 'ja' ? '事故区分' : '사고유형'}"></th>
+                    <th th:text="${lang == 'ja' ? '被保険者 / 被害者' : '피보험자 / 피해자'}"></th>
+                    <th th:text="${lang == 'ja' ? '担当者' : '담당자'}"></th>
+                    <th th:text="${lang == 'ja' ? '提出期限' : '제출기한'}"></th>
+                    <th th:text="${lang == 'ja' ? '状態' : '상태'}"></th>
+                    <th style="text-align:right;" th:text="${lang == 'ja' ? '操作' : '관리'}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${urgentCases}">
+                    <td class="num" style="font-weight:600;">
+                        <a th:href="@{/cases/{id}(id=${c.caseId})}" style="text-decoration:underline; text-underline-offset:3px; text-decoration-color:#d4d4d8;"
+                           th:text="${c.caseNumber}">CLM-2026-0101</a>
+                    </td>
+                    <td th:text="${c.getDisplayCompanyName(lang)}"></td>
+                    <td style="color:#52525b;" th:text="#{'type.' + ${c.incidentType}}"></td>
+                    <td>
+                        <span th:text="${c.insuredName}"></span>
+                        <span style="color:#a1a1aa;"> / </span>
+                        <span style="color:#52525b;" th:text="${c.victimName}"></span>
+                    </td>
+                    <td th:text="${c.getDisplayInvestigatorName(lang)}"></td>
+                    <td class="num">
+                        <span th:text="${c.dueDate}"></span>
+                        <span th:if="${c.slaState == 'OVERDUE'}" class="sh-due-overdue" th:text="' (' + ${c.ddayLabel} + ')'"></span>
+                        <span th:if="${c.slaState == 'DUE_SOON'}" class="sh-due-soon" th:text="' (' + ${c.ddayLabel} + ')'"></span>
+                    </td>
+                    <td>
+                        <span class="sh-status" th:classappend="'st-' + ${c.status}" th:text="#{'status.' + ${c.status}}"></span>
+                    </td>
+                    <td style="text-align:right;">
+                        <a th:href="@{/cases/{id}(id=${c.caseId})}" class="btn" data-variant="outline" data-size="xs" th:text="#{btn.detail}">詳細</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(urgentCases)}">
+                    <td colspan="8" style="text-align:center; padding:36px 0; color:#71717a;"
+                        th:text="${lang == 'ja' ? '進行中の案件はありません。' : '진행 중인 사건이 없습니다.'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

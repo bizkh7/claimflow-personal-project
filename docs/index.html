@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClaimFlow — Project Presentation | 金 侊賢 (キム・グァンヒョン)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #0b1120;
+  --bg-card: #ffffff;
+  --bg-page: #f1f5f9;
+  --navy: #0f172a;
+  --primary: #1d4ed8;
+  --primary-soft: #dbeafe;
+  --accent: #0284c7;
+  --amber: #d97706;
+  --amber-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --emerald: #059669;
+  --emerald-soft: #d1fae5;
+  --text-main: #0f172a;
+  --text-sub: #475569;
+  --border: #cbd5e1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Noto Sans JP", "Noto Sans KR", -apple-system, sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+/* Top Control Bar */
+.topbar {
+  height: 56px;
+  background: rgba(15, 23, 42, 0.96);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  color: #f8fafc;
+}
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.3px;
+}
+.brand-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #fafafa;
+  
+}
+.slide-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.s-dot {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(148,163,184,0.3);
+  background: transparent;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.s-dot:hover { border-color: #38bdf8; color: #fff; }
+.s-dot.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+
+.controls-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lang-switch {
+  display: inline-flex;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.lang-btn.active {
+  background: #fafafa;
+  color: #0f172a;
+}
+.nav-btn {
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #f8fafc;
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nav-btn:hover { background: #334155; }
+
+/* Stage & Slide Deck */
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 18px 32px;
+}
+.slide {
+  display: none;
+  width: 100%;
+  max-width: 1220px;
+  min-height: 670px;
+  background: var(--bg-page);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+  padding: 36px 44px;
+  position: relative;
+  flex-direction: column;
+  justify-content: space-between;
+  animation: fadeIn 0.22s ease;
+}
+.slide.active { display: flex; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-cover {
+  background: #09090b;
+  color: #f8fafc;
+}
+
+.sec-tag {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.slide-title {
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+.slide-lead {
+  font-size: 14px;
+  color: var(--text-sub);
+  margin-bottom: 20px;
+}
+
+/* Grid Helpers */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+.card-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.card-box h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.pill-blue { background: #dbeafe; color: #1e40af; }
+.pill-amber { background: #fef3c7; color: #92400e; }
+.pill-red { background: #fee2e2; color: #b91c1c; }
+.pill-green { background: #d1fae5; color: #065f46; }
+.pill-dark { background: #1e293b; color: #e2e8f0; }
+
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+.flow-step {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 12px;
+}
+.flow-step .num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.flow-step .st-t { font-weight: 700; font-size: 13.5px; margin: 4px 0; }
+.flow-step .st-d { font-size: 12px; color: var(--text-sub); line-height: 1.4; }
+
+ul.clean-list { list-style: none; }
+ul.clean-list li {
+  font-size: 13px;
+  color: #334155;
+  padding: 5px 0;
+  border-bottom: 1px dashed #e2e8f0;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+ul.clean-list li:last-child { border-bottom: none; }
+ul.clean-list li::before {
+  content: "▸";
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.slide-footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #cbd5e1;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Doc Cards */
+.doc-card {
+  background: #fff;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 22px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-align: left;
+}
+.doc-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(29, 78, 216, 0.12);
+}
+
+/* Mockup Window */
+.mock-win {
+  background: #fff;
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(15,23,42,0.08);
+}
+.mock-bar {
+  background: #0f172a;
+  color: #cbd5e1;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-family: "JetBrains Mono", monospace;
+  display: flex;
+  justify-content: space-between;
+}
+.mock-body { padding: 14px; font-size: 12px; }
+
+/* Modal for 4 Design Documents */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 17, 32, 0.82);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-sheet {
+  background: #ffffff;
+  width: 100%;
+  max-width: 1050px;
+  max-height: 88vh;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+}
+.modal-head {
+  background: #0f172a;
+  color: #fff;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-body {
+  padding: 24px 28px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+table.doc-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 18px;
+  font-size: 12.5px;
+}
+table.doc-tbl th, table.doc-tbl td {
+  border: 1px solid #cbd5e1;
+  padding: 7px 10px;
+  text-align: left;
+}
+table.doc-tbl th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+code.k {
+  font-family: "JetBrains Mono", monospace;
+  background: #f1f5f9;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  color: #1e40af;
+}
+
+@media (max-width: 960px) {
+  .grid-2, .grid-3, .grid-4, .flow-steps { grid-template-columns: 1fr; }
+  .slide-dots { display: none; }
+  .slide { padding: 24px 20px; }
+}
+@media print {
+  body { background: #fff; }
+  .topbar { display: none; }
+  .stage { display: block; padding: 0; }
+  .slide { display: flex !important; page-break-after: always; box-shadow: none; margin-bottom: 20px; border: 1px solid #cbd5e1; }
+}
+</style>
+</head>
+<body>
+
+<!-- Sticky Navigation & JA/KO Switcher -->
+<header class="topbar">
+  <div class="brand-wrap">
+    <span class="brand-dot"></span>
+    <span>ClaimFlow</span>
+    <span style="font-size:12px; color:#94a3b8; font-weight:500;"
+          data-ja="個人プロジェクト発表 · 金 侊賢"
+          data-ko="개인 프로젝트 발표 · 김광현">個人プロジェクト発表 · 金 侊賢</span>
+  </div>
+
+  <div class="slide-dots" id="slideDots"></div>
+
+  <div class="controls-right">
+    <div class="lang-switch">
+      <button type="button" class="lang-btn active" id="btnJa" onclick="setLang('ja')">日本語</button>
+      <button type="button" class="lang-btn" id="btnKo" onclick="setLang('ko')">한국어</button>
+    </div>
+    <button type="button" class="nav-btn" onclick="moveSlide(-1)">◀ Prev</button>
+    <span id="slideCounter" style="font-family:'JetBrains Mono',monospace; font-size:12.5px; min-width:54px; text-align:center;">01 / 14</span>
+    <button type="button" class="nav-btn" onclick="moveSlide(1)">Next ▶</button>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- ================= SLIDE 01: COVER ================= -->
+  <section class="slide slide-cover active">
+    <div>
+      <span style="display:inline-block; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:1px;">
+        SPRING BOOT WEB APPLICATION · DESIGN DOCUMENTS &amp; CLOUD ARCHITECTURE
+      </span>
+    </div>
+
+    <div style="my:auto; padding: 30px 0;">
+      <div style="font-size:15px; color:#93c5fd; font-weight:700; margin-bottom:10px;"
+           data-ja="保険会社 基幹システム実務経験に基づく損害査定プラットフォーム"
+           data-ko="보험사 대기업 기간계 전산 실무 경험 기반 손해사정 플랫폼">
+        保険会社 基幹システム実務経験に基づく損害査定プラットフォーム
+      </div>
+      <h1 style="font-size:58px; font-weight:800; letter-spacing:-1px; line-height:1.1; margin-bottom:14px;">
+        ClaimFlow
+        <span style="font-size:26px; font-weight:600; color:#7dd3fc; display:block; margin-top:10px;"
+              data-ja="クレームフロー — 日常生活賠償責任 事故調査・損害査定報告システム"
+              data-ko="클레임플로우 — 일상배상책임 사고조사 · 손해사정 보고 관리 시스템">
+          クレームフロー — 日常生活賠償責任 事故調査・損害査定報告システム
+        </span>
+      </h1>
+      <p style="max-width:780px; color:#cbd5e1; font-size:15.5px; line-height:1.7; margin-top:18px;"
+         data-ja="事故受付から調査員の訪問スケジュール重複検証、複数現場写真のUUID管理、免責金額を反映した認定保険金の自動算出、審査デスクの承認・差戻し、A4決裁欄付き公文報告書出力までを一元化した業務Webシステム。"
+         data-ko="사고 접수부터 조사관 현장방문 일정 중복 검증, 다중 증빙사진 UUID 관리, 약관 자기부담금을 반영한 지급보험금 자동 산출, 심사데스크 승인·반려 및 결재란 포함 A4 공문 보고서 출력까지 일원화한 업무용 웹 시스템.">
+        事故受付から調査員の訪問スケジュール重複検証、複数現場写真のUUID管理、免責金額を反映した認定保険金の自動算出、審査デスクの承認・差戻し、A4決裁欄付き公文報告書出力までを一元化した業務Webシステム。
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:28px;">
+        <span class="pill pill-dark" style="border:1px solid #38bdf8; color:#bae6fd;">Java 21 / Spring Boot 4.0.9</span>
+        <span class="pill pill-dark" style="border:1px solid #475569;">Spring Security + BCrypt</span>
+        <span class="pill pill-dark" style="border:1px solid #475569;">MySQL 8.0 / MyBatis Dynamic SQL</span>
+        <span class="pill pill-dark" style="border:1px solid #475569;">Thymeleaf / Basecoat (shadcn/ui)</span>
+        <span class="pill pill-dark" style="border:1px solid #475569;">i18n (日本語 · 한국어)</span>
+        <span class="pill pill-dark" style="border:1px solid #f59e0b; color:#fde68a;">AWS Target (EC2 · RDS · S3)</span>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid rgba(148,163,184,0.25); padding-top:18px;">
+      <div>
+        <div style="font-size:12px; color:#94a3b8;" data-ja="発表者 / Presenter" data-ko="발표자 / Presenter">発表者 / Presenter</div>
+        <div style="font-size:20px; font-weight:800; margin-top:2px;"
+             data-ja="金 侊賢（キム・グァンヒョン / 김광현）"
+             data-ko="김광현（金 侊賢 / キム・グァンヒョン）">金 侊賢（キム・グァンヒョン / 김광현）</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:13px; color:#cbd5e1; font-weight:600;"
+             data-ja="AI活用Claude基盤Web開発者養成課程"
+             data-ko="AI 활용 Claude 기반 웹 개발자 양성 과정">AI活用Claude基盤Web開発者養成課程</div>
+        <div style="font-size:12px; color:#94a3b8;">Keyboard ← → or Top Buttons to Navigate · JA/KO Instant Switch</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 02: CONTENTS ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">01 CONTENTS</span>
+      <h2 class="slide-title" data-ja="発表目次" data-ko="발표 목차">発表目次</h2>
+      <p class="slide-lead" data-ja="実務ドメイン課題の定義から設計・実装・公文出力までの全体構成です。" data-ko="실무 도메인 문제 정의부터 DB 설계, 핵심 업무 규칙, 시연 및 클라우드 아키텍처까지의 구성입니다.">実務ドメイン課題の定義から設計・実装・公文出力までの全体構成です。</p>
+
+      <div class="grid-3" style="margin-top:18px;">
+        <div class="card-box">
+          <span class="pill pill-blue">PART 01</span>
+          <h3 style="margin-top:10px;" data-ja="企画背景・プロジェクト概要" data-ko="기획 배경 및 프로젝트 개요">企画背景・プロジェクト概要</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="保険会社の企業専用システム経験から着想した「日常賠償責任」特化型ワークフローと主要指標。" data-ko="보험사 전용 전산 실무 경험에서 착안한 '일상배상책임' 특화 워크플로우와 핵심 지표."></p>
+        </div>
+        <div class="card-box">
+          <span class="pill pill-blue">PART 02</span>
+          <h3 style="margin-top:10px;" data-ja="技術スタック＆クラウド構成" data-ko="기술 스택 및 클라우드 아키텍처">技術スタック＆クラウド構成</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="Spring Boot 3階層MVC構造と、AWS（EC2 Ubuntu 26.04 LTS・RDS・S3）連携設計。" data-ko="Spring Boot 3계층 MVC 구조와 AWS(EC2 Ubuntu 26.04 LTS · RDS · S3) 배포 설계."></p>
+        </div>
+        <div class="card-box">
+          <span class="pill pill-blue">PART 03</span>
+          <h3 style="margin-top:10px;" data-ja="要件定義・画面と権限設計" data-ko="요구사항 분석 및 화면·권한 설계">要件定義・画面と権限設計</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="現場調査員（USER）と審査デスク（ADMIN）の役割分離（RBAC）および24個の機能要件。" data-ko="현장조사관(USER)과 심사데스크(ADMIN)의 역할 분리(RBAC) 및 24개 기능 요구사항."></p>
+        </div>
+        <div class="card-box">
+          <span class="pill pill-amber">PART 04</span>
+          <h3 style="margin-top:10px;" data-ja="DB設計＆5テーブルERD" data-ko="DB 설계 및 5테이블 ERD">DB設計＆5テーブルERD</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="委託保険会社・事故案件・査定報告書・複数証拠写真（1:N）の正規化モデルと参照整合性。" data-ko="원수보험사·사건·조사보고서·다중 증빙사진(1:N) 정규화 모델 및 참조 무결성 설계."></p>
+        </div>
+        <div class="card-box">
+          <span class="pill pill-amber">PART 05</span>
+          <h3 style="margin-top:10px;" data-ja="4大業務ルール＆内蔵設計書4種" data-ko="4대 핵심 업무 규칙 & 내장 설계서 4종">4大業務ルール＆内蔵設計書4種</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="日程重複遮断・免責自動計算・SLA期限警報（D-3/超過）と、閲覧可能な4種の公式設計書。" data-ko="일정 중복 차단·자기부담금 자동계산·SLA 기한경보 및 클릭 즉시 열리는 4종 설계서."></p>
+        </div>
+        <div class="card-box">
+          <span class="pill pill-green">PART 06</span>
+          <h3 style="margin-top:10px;" data-ja="実装デモ画面（3編）＆今後の展望" data-ko="구현 시연 (3파트) 및 향후 로드맵">実装デモ画面（3編）＆今後の展望</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="SLAダッシュボード、複数写真アップロード査定、審査決裁＆A4公文報告書出力の検証。" data-ko="SLA 대시보드, 다중 사진 업로드 사정, 심사 결재 및 A4 공문 보고서 출력 검증."></p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Project Presentation</span><span>02 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 03: OVERVIEW ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">02 OVERVIEW &amp; DOMAIN</span>
+      <h2 class="slide-title" data-ja="企画背景・プロジェクト概要" data-ko="기획 배경 및 프로젝트 개요">企画背景・プロジェクト概要</h2>
+      <p class="slide-lead"
+         data-ja="韓国大手保険会社の専用業務システムを扱った実務経験を活かし、最も現場調査ニーズが高い「日常生活賠償責任保険」に特化して設計しました。"
+         data-ko="보험사에서 국내 대형 원수보험사 전용 전산 프로그램을 다뤘던 실무 경험을 살려, 현장조사 수요가 가장 높은 '일상배상책임보험'에 특화해 설계했습니다."></p>
+
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="num">STEP 01</div>
+          <div class="st-t" data-ja="事故受付・調査員割当" data-ko="사고 접수·조사관 배당">事故受付・調査員割当</div>
+          <div class="st-d" data-ja="案件番号自動採番・SLA提出期限設定・訪問予定登録" data-ko="사건번호 자동채번·SLA 제출마감일·방문일정 배당"></div>
+        </div>
+        <div class="flow-step">
+          <div class="num">STEP 02</div>
+          <div class="st-t" data-ja="日程重複検証・現場調査" data-ko="일정 중복검증·현장조사">日程重複検証・現場調査</div>
+          <div class="st-d" data-ja="同一調査員の時間帯重複をSQLで遮断し現場実査を実施" data-ko="동일 조사관 시간대 중복 배당을 SQL로 차단 후 현장실사"></div>
+        </div>
+        <div class="flow-step">
+          <div class="num">STEP 03</div>
+          <div class="st-t" data-ja="複数写真・自動査定報告" data-ko="다중 사진·자동 사정보고">複数写真・自動査定報告</div>
+          <div class="st-d" data-ja="証拠写真複数添付＋（査定額×責任割合−免責額）自動計算" data-ko="증빙사진 다중 첨부 + (사정액×책임비율-자기부담금) 자동산출"></div>
+        </div>
+        <div class="flow-step">
+          <div class="num">STEP 04</div>
+          <div class="st-t" data-ja="審査デスク決裁・補完要請" data-ko="심사데스크 결재·보완요청">審査デスク決裁・補完要請</div>
+          <div class="st-d" data-ja="審査中転換→承認終結（編集ロック）または理由付き差戻し" data-ko="심사중 전환 → 승인종결(수정잠금) 또는 사유 포함 보완요청"></div>
+        </div>
+        <div class="flow-step">
+          <div class="num">STEP 05</div>
+          <div class="st-t" data-ja="A4決裁欄付き公文出力" data-ko="결재란 포함 A4 공문출력">A4決裁欄付き公文出力</div>
+          <div class="st-d" data-ja="調査員・チーム長・審査役の電子決裁印付きA4/PDF印刷" data-ko="조사관·팀장·심사역 결재 직인이 찍힌 A4/PDF 보고서 출력"></div>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin: 14px 0;">
+        <div class="card-box" style="text-align:center; padding:14px;">
+          <div style="font-size:24px; font-weight:800; color:var(--primary);">JA · KO</div>
+          <div style="font-size:12px; color:#475569;" data-ja="日・韓 リアルタイム多言語切替" data-ko="일·한 실시간 다국어 전환"></div>
+        </div>
+        <div class="card-box" style="text-align:center; padding:14px;">
+          <div style="font-size:24px; font-weight:800; color:var(--navy);">5 Tables</div>
+          <div style="font-size:12px; color:#475569;" data-ja="正規化DB＋複数写真1:N管理" data-ko="정규화 DB + 다중 사진 1:N 관리"></div>
+        </div>
+        <div class="card-box" style="text-align:center; padding:14px;">
+          <div style="font-size:24px; font-weight:800; color:var(--danger);">6 Status + SLA</div>
+          <div style="font-size:12px; color:#475569;" data-ja="提出間近(D-3)・期限超過を自動検知" data-ko="제출임박(D-3)·기한만료 실시간 경보"></div>
+        </div>
+        <div class="card-box" style="text-align:center; padding:14px;">
+          <div style="font-size:24px; font-weight:800; color:var(--emerald);">USER · ADMIN</div>
+          <div style="font-size:12px; color:#475569;" data-ja="現場調査員と審査役の厳格な権限分離" data-ko="현장조사관과 심사역의 엄격한 권한 분리"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-box">
+          <h3><span class="pill pill-blue">USER</span> <span data-ja="現場調査員の主要機能" data-ko="현장조사관(USER) 주요 기능"></span></h3>
+          <p style="font-size:12.5px; color:#334155;"
+             data-ja="担当案件のSLA期限確認、現場調査報告書の作成・一時保存・審査提出、複数現場証拠写真のアップロード（原因箇所・被害箇所・見積書）、補完要請案件の再提出、A4公文報告書の出力。"
+             data-ko="내 배당사건 SLA 마감기한 확인, 현장조사 보고서 작성·임시저장·심사제출, 다중 현장 증빙사진 업로드(원인부·피해부위·견적서), 반려 건 보완 재제출, A4 공문 보고서 출력."></p>
+        </div>
+        <div class="card-box">
+          <h3><span class="pill pill-green">ADMIN</span> <span data-ja="審査デスク管理者の主要機能" data-ko="심사데스크 관리자(ADMIN) 주요 기능"></span></h3>
+          <p style="font-size:12.5px; color:#334155;"
+             data-ja="全社・担当別案件ダッシュボード、新規事故受付および調査員スケジュール割当（重複遮断）、審査開始・最終承認・補完差戻し決裁、委託元受保険会社マスタ（一般/漏水免責額）CRUD管理。"
+             data-ko="전사·담당별 사건 현황 대시보드, 신규 사고 접수 및 조사관 방문일정 배당(중복 차단), 심사중 전환·최종승인·보완요청 결재, 위탁 원수보험사(일반/누수 자기부담금 정책) CRUD 관리."></p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Overview</span><span>03 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 04: TECH STACK ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">03 TECH STACK</span>
+      <h2 class="slide-title" data-ja="使用技術スタック" data-ko="사용 기술 스택">使用技術スタック</h2>
+      <p class="slide-lead" data-ja="Spring Boot標準の堅牢なサーバーサイド技術とクラウド移行を見据えた構成を採用しました。" data-ko="Spring Boot 표준 엔터프라이즈 백엔드 기술과 AWS 클라우드 확장을 고려한 아키텍처를 채택했습니다."></p>
+
+      <div class="grid-3">
+        <div class="card-box">
+          <h3>Backend</h3>
+          <ul class="clean-list">
+            <li><div><strong>Java 21 &amp; Spring Boot 4.0.9</strong><br><span data-ja="LTS Java 21基盤の高速・安定アプリケーション" data-ko="Java 21 LTS 기반 엔터프라이즈 웹 서버"></span></div></li>
+            <li><div><strong>Spring Security + BCrypt</strong><br><span data-ja="Form認証、URL単位のRBAC認可、CSRF防御、単方向ハッシュ暗号化" data-ko="폼 인증, URL 단위 RBAC 인가, CSRF 방어, 비밀번호 단방향 암호화"></span></div></li>
+            <li><div><strong>MyBatis 4.0.1 (XML Mapper)</strong><br><span data-ja="動的SQL（where/if/include）、複雑集計、LIMIT/OFFSETページング" data-ko="동적 SQL(where/if/include), 다중 조인 집계, LIMIT/OFFSET 페이징"></span></div></li>
+            <li><div><strong>Spring Transaction (@Transactional)</strong><br><span data-ja="報告書保存＋複数写真登録＋状態変更の原子性保証" data-ko="보고서 저장 + 다중 사진 등록 + 상태 변경의 원자성 보장"></span></div></li>
+          </ul>
+        </div>
+        <div class="card-box">
+          <h3>Frontend &amp; Reporting</h3>
+          <ul class="clean-list">
+            <li><div><strong>Thymeleaf (SSR)</strong><br><span data-ja="共通レイアウトFragment、権限別UI分岐、サーバーデータバインディング" data-ko="공통 레이아웃 Fragment, 권한별 UI 분기, 서버 데이터 바인딩"></span></div></li>
+            <li><div><strong>Basecoat (shadcn/ui CSS)</strong><br><span data-ja="レスポンシブ業務UI、進行状態・事故類型のリアルタイム可視化" data-ko="반응형 업무용 UI, 진행 상태·사고유형 실시간 차트 시각화"></span></div></li>
+            <li><div><strong>i18n 多言語対応 (JA / KO)</strong><br><span data-ja="CookieLocaleResolver(30日維持)＋messages_ja/koリソース分離" data-ko="CookieLocaleResolver(30일 유지) + messages_ja/ko 다국어 번들"></span></div></li>
+            <li><div><strong>Print CSS (@media print)</strong><br><span data-ja="決裁印欄・写真台帳を含むA4公文報告書のPDF出力専用設計" data-ko="결재 직인란·사진 대장을 포함한 A4 공문 보고서 인쇄/PDF 전용 설계"></span></div></li>
+          </ul>
+        </div>
+        <div class="card-box">
+          <h3>Database &amp; Cloud Infra</h3>
+          <ul class="clean-list">
+            <li><div><strong>MySQL 8.0 (utf8mb4)</strong><br><span data-ja="5テーブル正規化設計、外部キー制約（FK）、日韓マルチバイト完全対応" data-ko="5테이블 정규화 설계, 외래키(FK) 무결성, 한·일 다국어 완벽 지원"></span></div></li>
+            <li><div><strong>MultipartFile + UUID Storage</strong><br><span data-ja="拡張子ホワイトリスト検証およびUUID変換によるファイル名衝突防止" data-ko="확장자 화이트리스트 검증 및 UUID 변환으로 파일명 충돌 방지"></span></div></li>
+            <li><div><strong>AWS Cloud Architecture</strong><br><span data-ja="EC2 (Ubuntu 26.04 LTS) + RDS (MySQL) + S3 (証拠写真バケット) 構成設計" data-ko="EC2 (Ubuntu 26.04 LTS) + RDS (MySQL) + S3 (증빙사진 버킷) 배포 설계"></span></div></li>
+            <li><div><strong>Gradle 9.8 / Lombok / IntelliJ / Git</strong><br><span data-ja="ビルド自動化およびボイラープレートコード削減" data-ko="빌드 자동화 및 보일러플레이트 코드 최소화"></span></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Tech Stack</span><span>04 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 05: ARCHITECTURE & AWS ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">04 ARCHITECTURE</span>
+      <h2 class="slide-title" data-ja="システム3階層構造 ＆ AWSクラウド設計" data-ko="시스템 3계층 구조 & AWS 클라우드 아키텍처">システム3階層構造 ＆ AWSクラウド設計</h2>
+      <p class="slide-lead" data-ja="責任分離されたSpring MVCレイヤード構造と、ローカルストレージからAWS S3/RDSへシームレスに移行できる設計です。" data-ko="책임이 명확히 분리된 Spring MVC 계층 구조와 로컬 환경을 AWS(EC2·RDS·S3)로 즉시 전환할 수 있는 구조입니다."></p>
+
+      <div class="grid-2">
+        <div class="card-box">
+          <h3 data-ja="Spring Boot レイヤード処理フロー" data-ko="Spring Boot 계층형 요청 처리 흐름">Spring Boot レイヤード処理フロー</h3>
+          <svg viewBox="0 0 500 265" width="100%" style="margin-top:6px;">
+            <rect x="10" y="15" width="480" height="38" rx="7" fill="#0f172a"/>
+            <text x="250" y="39" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">Client Browser (Thymeleaf SSR · Basecoat UI · A4 Print)</text>
+            <rect x="10" y="65" width="480" height="38" rx="7" fill="#1e3a8a"/>
+            <text x="250" y="89" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle">Spring Security FilterChain (Auth · RBAC /admin/** · CSRF)</text>
+            <rect x="10" y="115" width="480" height="38" rx="7" fill="#2563eb"/>
+            <text x="250" y="139" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle">Controller + GlobalViewAdvice (i18n JA/KO · PRG Redirect)</text>
+            <rect x="10" y="165" width="480" height="40" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="250" y="189" fill="#1e3a8a" font-size="12.5" font-weight="bold" text-anchor="middle">Service (@Transactional · 日程重複検証 · 保険金自動計算 · UUID保存)</text>
+            <rect x="10" y="217" width="235" height="38" rx="7" fill="#f1f5f9" stroke="#64748b"/>
+            <text x="127" y="240" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">MyBatis Mapper + XML</text>
+            <rect x="255" y="217" width="235" height="38" rx="7" fill="#ecfdf5" stroke="#059669"/>
+            <text x="372" y="240" fill="#065f46" font-size="12" font-weight="bold" text-anchor="middle">MySQL 8.0 (5 Tables)</text>
+          </svg>
+          <div style="font-size:12px; color:#475569; margin-top:6px;"
+               data-ja="パッケージ: com.claimflow.{config, security, controller, controller.admin, service, mapper, dto}"
+               data-ko="패키지 구성: com.claimflow.{config, security, controller, controller.admin, service, mapper, dto}"></div>
+        </div>
+
+        <div class="card-box">
+          <h3 data-ja="AWS クラウドデプロイターゲット構成" data-ko="AWS 클라우드 배포 타겟 아키텍처">AWS クラウドデプロイターゲット構成</h3>
+          <svg viewBox="0 0 500 265" width="100%" style="margin-top:6px;">
+            <rect x="8" y="10" width="484" height="245" rx="12" fill="#f8fafc" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,4"/>
+            <text x="24" y="32" fill="#b45309" font-size="12" font-weight="bold">AWS Cloud Region (ap-northeast-2 / ap-northeast-1)</text>
+            <!-- EC2 -->
+            <rect x="28" y="52" width="205" height="182" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+            <rect x="28" y="52" width="205" height="32" rx="7" fill="#1d4ed8"/>
+            <text x="130" y="73" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">AWS EC2 (Ubuntu 26.04 LTS)</text>
+            <text x="130" y="105" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">OpenJDK 21 Runtime</text>
+            <rect x="46" y="120" width="170" height="46" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="131" y="147" fill="#1e40af" font-size="12" font-weight="bold" text-anchor="middle">claimflow-1.0.0.jar</text>
+            <text x="130" y="195" fill="#64748b" font-size="11" text-anchor="middle">Security Group: 80/443/8082</text>
+            <!-- RDS -->
+            <rect x="268" y="52" width="205" height="84" rx="9" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+            <rect x="268" y="52" width="205" height="28" rx="7" fill="#059669"/>
+            <text x="370" y="71" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">Amazon RDS (MySQL 8.0)</text>
+            <text x="370" y="102" fill="#0f172a" font-size="11.5" font-weight="bold" text-anchor="middle">Private Subnet DB</text>
+            <text x="370" y="121" fill="#475569" font-size="11" text-anchor="middle">5 Normalized Tables (utf8mb4)</text>
+            <!-- S3 -->
+            <rect x="268" y="150" width="205" height="84" rx="9" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+            <rect x="268" y="150" width="205" height="28" rx="7" fill="#d97706"/>
+            <text x="370" y="169" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">Amazon S3 Bucket</text>
+            <text x="370" y="200" fill="#0f172a" font-size="11.5" font-weight="bold" text-anchor="middle">UUID 現場証拠写真保管</text>
+            <text x="370" y="219" fill="#475569" font-size="11" text-anchor="middle">FileStorageService → S3 SDK</text>
+            <!-- Arrows -->
+            <line x1="233" y1="95" x2="268" y2="95" stroke="#059669" stroke-width="2.5"/>
+            <line x1="233" y1="192" x2="268" y2="192" stroke="#d97706" stroke-width="2.5"/>
+          </svg>
+          <div style="font-size:12px; color:#475569; margin-top:6px;"
+               data-ja="FileStorageServiceをインターフェース分離し、ローカル(C:/claimflowUpload)からS3バケットへ容易に切替可能。"
+               data-ko="FileStorageService 분리 설계를 통해 로컬 저장소(C:/claimflowUpload)를 AWS S3 버킷으로 즉시 전환 가능."></div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Architecture</span><span>05 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 06: REQUIREMENTS ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">05 REQUIREMENTS</span>
+      <h2 class="slide-title" data-ja="要件定義（機能要件24件・非機能要件）" data-ko="요구사항 분석 (기능 요구사항 24건 · 비기능 요건)">要件定義（機能要件24件・非機能要件）</h2>
+      <p class="slide-lead" data-ja="現場調査から審査終結まで実務で必要な機能を4つのモジュールに体系化しました。" data-ko="현장조사부터 심사 종결까지 보험 실무에 필요한 기능을 4대 모듈로 체계화했습니다."></p>
+
+      <div class="grid-4">
+        <div class="card-box">
+          <h3><span data-ja="認証・多言語 (5)" data-ko="인증·다국어 (5)"></span></h3>
+          <ul class="clean-list">
+            <li data-ja="社員ID登録（非同期fetch重複確認）" data-ko="조사관 사번 가입 (비동기 fetch 중복확인)"></li>
+            <li data-ja="BCryptパスワード単方向暗号化" data-ko="BCrypt 비밀번호 단방향 해시 암호화"></li>
+            <li data-ja="Spring Securityログイン・セッション管理" data-ko="Spring Security 로그인·세션/쿠키 제어"></li>
+            <li data-ja="USER / ADMIN 役割別メニュー制御" data-ko="USER / ADMIN 권한별 URL·메뉴 통제"></li>
+            <li data-ja="日本語(基本)・韓国語 Cookie切替" data-ko="일본어(기본)·한국어 쿠키 기반 즉시 전환"></li>
+          </ul>
+        </div>
+        <div class="card-box">
+          <h3><span data-ja="受付・日程割当 (6)" data-ko="사건접수·배당 (6)"></span></h3>
+          <ul class="clean-list">
+            <li data-ja="案件番号(CLM-2026-XXXX)自動採番" data-ko="사건번호(CLM-2026-XXXX) 자동 채번"></li>
+            <li data-ja="5大日常賠償類型・証券番号登録" data-ko="5대 일배책 사고유형·증권번호 등록"></li>
+            <li data-ja="SLA報告書提出期限日の設定" data-ko="SLA 보고서 제출마감일 설정"></li>
+            <li data-ja="担当調査員の現場訪問日時割当" data-ko="담당 조사관 현장방문 시작·종료일시 지정"></li>
+            <li data-ja="同一調査員の訪問日程重複遮断" data-ko="동일 조사관 방문 시간대 중복 배당 차단"></li>
+            <li data-ja="未終結案件の日程変更・削除管理" data-ko="미종결 사건 정보·방문일정 수정 및 삭제"></li>
+          </ul>
+        </div>
+        <div class="card-box">
+          <h3><span data-ja="調査査定・公文 (7)" data-ko="조사사정·공문 (7)"></span></h3>
+          <ul class="clean-list">
+            <li data-ja="現場調査日検証（事故日以降のみ）" data-ko="현장조사일 검증 (사고일 이전 입력 차단)"></li>
+            <li data-ja="事故原因・法的賠償責任意見の記録" data-ko="사고원인 및 법률상 배상책임 의견 기록"></li>
+            <li data-ja="一般/漏水別の約款免責額自動適用" data-ko="일반/누수별 원수사 기본 자기부담금 적용"></li>
+            <li data-ja="最終認定保険金のリアルタイム＆サーバー計算" data-ko="최종 지급인정 보험금 실시간+서버 이중계산"></li>
+            <li data-ja="複数証拠写真アップロード（UUID）" data-ko="다중 현장 증빙사진 업로드 (UUID 저장)"></li>
+            <li data-ja="一時保存(調査中)／審査提出の分離" data-ko="임시저장(조사중) / 심사제출(심사대기) 분리"></li>
+            <li data-ja="決裁印欄付きA4公文報告書出力" data-ko="결재란 직인 포함 A4 공문 보고서 인쇄/PDF"></li>
+          </ul>
+        </div>
+        <div class="card-box">
+          <h3><span data-ja="審査・SLA管理 (6)" data-ko="심사·SLA 관리 (6)"></span></h3>
+          <ul class="clean-list">
+            <li data-ja="4種コア指標＆SLA期限状況の簡潔表示" data-ko="4종 핵심 지표 및 SLA 기한 현황 요약"></li>
+            <li data-ja="shadcn/ui (Basecoat) モノトーン業務UI" data-ko="shadcn/ui (Basecoat) 모노톤 실무 UI"></li>
+            <li data-ja="多条件動的検索＋ページング(MyBatis)" data-ko="다중 조건 동적 검색 + 페이징 (MyBatis)"></li>
+            <li data-ja="審査開始(UNDER_REVIEW)ステータス転換" data-ko="심사 시작(심사중) 상태 전환"></li>
+            <li data-ja="最終承認終結（編集ロック）および補完差戻し" data-ko="최종 승인종결(잠금) 및 사유 필수 보완반려"></li>
+            <li data-ja="委託保険会社CRUD（案件存在時削除不可）" data-ko="위탁 원수보험사 CRUD (사건 존재 시 삭제 차단)"></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Requirements</span><span>06 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 07: SCREENS & ACCESS ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">06 SCREENS &amp; ACCESS CONTROL</span>
+      <h2 class="slide-title" data-ja="画面構成およびURL権限マトリクス" data-ko="화면 구성 및 URL 접근 권한 설계">画面構成およびURL権限マトリクス</h2>
+      <p class="slide-lead" data-ja="Spring SecurityのSecurityFilterChainとビジネス層検証の二重防御で権限を統制します。" data-ko="Spring Security 필터 체인과 서비스 계층 담당자 검증의 이중 방어로 접근 권한을 통제합니다."></p>
+
+      <div class="grid-3">
+        <div class="card-box" style="border-top: 4px solid #64748b;">
+          <h3><span data-ja="公開領域 (permitAll)" data-ko="공개 영역 (permitAll)"></span></h3>
+          <ul class="clean-list">
+            <li><div><code class="k">GET /members/login</code><br><span data-ja="ログイン画面（日韓切替・デモワンクリック）" data-ko="로그인 화면 (한일 전환·시연 원클릭 로그인)"></span></div></li>
+            <li><div><code class="k">GET·POST /members/signup</code><br><span data-ja="新規現場調査員アカウント登録" data-ko="신규 현장조사관 계정 가입"></span></div></li>
+            <li><div><code class="k">GET /members/check-id</code><br><span data-ja="非同期JSON 社員ID重複チェックAPI" data-ko="비동기 JSON 사번 중복 확인 API"></span></div></li>
+          </ul>
+        </div>
+
+        <div class="card-box" style="border-top: 4px solid #2563eb;">
+          <h3><span data-ja="調査員・共通領域 (USER / ADMIN)" data-ko="조사관·공통 영역 (USER / ADMIN)"></span></h3>
+          <ul class="clean-list">
+            <li><div><code class="k">GET /</code><br><span data-ja="SLA期限警報ダッシュボード（全社 / 担当切替）" data-ko="SLA 기한경보 대시보드 (전사 / 내 배당 전환)"></span></div></li>
+            <li><div><code class="k">GET /cases</code><br><span data-ja="動的検索・SLAフィルタ・ページング一覧" data-ko="다중 동적 검색·SLA 필터·페이징 목록"></span></div></li>
+            <li><div><code class="k">GET /cases/{id}</code><br><span data-ja="案件詳細・6段階ステッパー・写真ギャラリー" data-ko="사건 상세·6단계 스테퍼·증빙사진 갤러리"></span></div></li>
+            <li><div><code class="k">GET·POST /cases/{id}/report</code><br><span data-ja="損害査定報告書作成・複数写真添付（担当者検証）" data-ko="손해사정 보고서 작성·다중 사진 첨부 (담당자 검증)"></span></div></li>
+            <li><div><code class="k">GET /cases/{id}/print</code><br><span data-ja="A4決裁欄付き公文調査報告書 印刷/PDF画面" data-ko="결재란 포함 A4 공문 조사보고서 인쇄/PDF 화면"></span></div></li>
+          </ul>
+        </div>
+
+        <div class="card-box" style="border-top: 4px solid #059669;">
+          <h3><span data-ja="審査デスク専用 (/admin/** · ADMIN)" data-ko="심사데스크 전용 (/admin/** · ADMIN)"></span></h3>
+          <ul class="clean-list">
+            <li><div><code class="k">GET·POST /admin/cases/new</code><br><span data-ja="新規事故受付・調査員訪問スケジュール割当" data-ko="신규 사건 접수 및 조사관 방문일정 배당"></span></div></li>
+            <li><div><code class="k">GET·POST /admin/cases/{id}/edit</code><br><span data-ja="案件情報・訪問日程の再調整（重複検証）" data-ko="사건 정보 및 방문일정 재조정 (중복 검증)"></span></div></li>
+            <li><div><code class="k">POST /admin/cases/{id}/review-start</code><br><span data-ja="審査待機 → 「審査中」ステータス転換" data-ko="심사대기 → [심사중] 상태 전환"></span></div></li>
+            <li><div><code class="k">POST /admin/cases/{id}/approve</code><br><span data-ja="最終承認・終結決裁（以降編集ロック）" data-ko="최종 승인·종결 결재 (이후 수정 잠금)"></span></div></li>
+            <li><div><code class="k">POST /admin/cases/{id}/supplement</code><br><span data-ja="理由必須の補完要請（差戻し）処理" data-ko="사유 필수 보완요청(반려) 처리"></span></div></li>
+            <li><div><code class="k">GET·POST /admin/companies/**</code><br><span data-ja="委託元受保険会社・免責ポリシーマスタCRUD" data-ko="위탁 원수보험사 및 자기부담금 정책 CRUD"></span></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Screens &amp; Access Control</span><span>07 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 08: DATABASE & SVG ERD ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">07 DATABASE &amp; ERD</span>
+      <h2 class="slide-title" data-ja="データベース設計および5テーブルERD" data-ko="데이터베이스 설계 및 5테이블 ERD">データベース設計および5テーブルERD</h2>
+      <p class="slide-lead" data-ja="保険会社マスタ・社員・事故案件・査定報告書・複数証拠写真の5テーブル正規化構造です。" data-ko="원수보험사·직원·사건접수·조사보고서·다중 증빙사진의 5개 정규화 테이블로 설계했습니다."></p>
+
+      <div class="card-box" style="padding:14px;">
+        <svg viewBox="0 0 1100 310" width="100%">
+          <!-- staff_member -->
+          <rect x="15" y="20" width="215" height="125" rx="8" fill="#f8fafc" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="15" y="20" width="215" height="28" rx="6" fill="#1e3a8a"/>
+          <text x="122" y="39" fill="#fff" font-size="12.5" font-weight="bold" text-anchor="middle">staff_member (社員・調査員)</text>
+          <text x="25" y="66" fill="#0f172a" font-size="11.5" font-family="monospace">PK member_id (BIGINT)</text>
+          <text x="25" y="84" fill="#334155" font-size="11.5" font-family="monospace">UK user_id, password(BCrypt)</text>
+          <text x="25" y="102" fill="#334155" font-size="11.5" font-family="monospace">   name, name_ja, branch_name</text>
+          <text x="25" y="120" fill="#1d4ed8" font-size="11.5" font-family="monospace">   role (USER / ADMIN)</text>
+
+          <!-- insurer_company -->
+          <rect x="15" y="170" width="215" height="125" rx="8" fill="#f8fafc" stroke="#059669" stroke-width="2"/>
+          <rect x="15" y="170" width="215" height="28" rx="6" fill="#059669"/>
+          <text x="122" y="189" fill="#fff" font-size="12.5" font-weight="bold" text-anchor="middle">insurer_company (委託保険社)</text>
+          <text x="25" y="216" fill="#0f172a" font-size="11.5" font-family="monospace">PK company_id (BIGINT)</text>
+          <text x="25" y="234" fill="#334155" font-size="11.5" font-family="monospace">UK company_code, name, name_ja</text>
+          <text x="25" y="252" fill="#b91c1c" font-size="11.5" font-family="monospace">   general_deductible (200k)</text>
+          <text x="25" y="270" fill="#b91c1c" font-size="11.5" font-family="monospace">   leak_deductible (500k), sla</text>
+
+          <!-- incident_case -->
+          <rect x="295" y="45" width="265" height="225" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+          <rect x="295" y="45" width="265" height="30" rx="6" fill="#2563eb"/>
+          <text x="427" y="65" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">incident_case (日常賠償案件)</text>
+          <text x="307" y="93" fill="#0f172a" font-size="11.5" font-family="monospace">PK case_id / UK case_number</text>
+          <text x="307" y="112" fill="#059669" font-size="11.5" font-family="monospace">FK company_id, investigator_id</text>
+          <text x="307" y="131" fill="#334155" font-size="11.5" font-family="monospace">   incident_type, policy_number</text>
+          <text x="307" y="150" fill="#334155" font-size="11.5" font-family="monospace">   insured_name, victim_name</text>
+          <text x="307" y="169" fill="#dc2626" font-size="11.5" font-family="monospace">   incident_date, due_date (SLA)</text>
+          <text x="307" y="188" fill="#1d4ed8" font-size="11.5" font-family="monospace">   visit_start, visit_end (重複検証)</text>
+          <text x="307" y="207" fill="#334155" font-size="11.5" font-family="monospace">   claimed_amount, location(_ja)</text>
+          <text x="307" y="226" fill="#7c3aed" font-size="11.5" font-family="monospace">   status (6段階ワークフロー)</text>
+
+          <!-- investigation_report -->
+          <rect x="625" y="45" width="245" height="225" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+          <rect x="625" y="45" width="245" height="30" rx="6" fill="#7c3aed"/>
+          <text x="747" y="65" fill="#fff" font-size="12.5" font-weight="bold" text-anchor="middle">investigation_report (査定報告)</text>
+          <text x="636" y="93" fill="#0f172a" font-size="11.5" font-family="monospace">PK report_id (BIGINT)</text>
+          <text x="636" y="112" fill="#2563eb" font-size="11.5" font-family="monospace">UK/FK case_id, FK author_id</text>
+          <text x="636" y="131" fill="#334155" font-size="11.5" font-family="monospace">   actual_visit_date</text>
+          <text x="636" y="150" fill="#334155" font-size="11.5" font-family="monospace">   cause_detail, liability_opinion</text>
+          <text x="636" y="169" fill="#0f172a" font-size="11.5" font-family="monospace">   assessed_amount, liability_ratio</text>
+          <text x="636" y="188" fill="#b91c1c" font-size="11.5" font-family="monospace">   deductible_amount</text>
+          <text x="636" y="207" fill="#059669" font-size="11.5" font-family="monospace">   approved_amount (自動算出)</text>
+          <text x="636" y="226" fill="#334155" font-size="11.5" font-family="monospace">   reviewer_id, reviewer_comment</text>
+
+          <!-- report_photo -->
+          <rect x="915" y="85" width="175" height="145" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="2"/>
+          <rect x="915" y="85" width="175" height="28" rx="6" fill="#d97706"/>
+          <text x="1002" y="104" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">report_photo (写真1:N)</text>
+          <text x="925" y="132" fill="#0f172a" font-size="11" font-family="monospace">PK photo_id</text>
+          <text x="925" y="150" fill="#7c3aed" font-size="11" font-family="monospace">FK report_id</text>
+          <text x="925" y="168" fill="#334155" font-size="11" font-family="monospace">   photo_category</text>
+          <text x="925" y="186" fill="#334155" font-size="11" font-family="monospace">   saved_name (UUID)</text>
+          <text x="925" y="204" fill="#334155" font-size="11" font-family="monospace">   caption</text>
+
+          <!-- Lines -->
+          <line x1="230" y1="85" x2="295" y2="115" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="255" y="92" fill="#1e3a8a" font-size="11" font-weight="bold">1 : N</text>
+          <line x1="230" y1="230" x2="295" y2="185" stroke="#059669" stroke-width="2"/>
+          <text x="255" y="222" fill="#059669" font-size="11" font-weight="bold">1 : N</text>
+          <line x1="560" y1="155" x2="625" y2="155" stroke="#7c3aed" stroke-width="2"/>
+          <text x="592" y="147" fill="#7c3aed" font-size="11" font-weight="bold" text-anchor="middle">1 : 1</text>
+          <line x1="870" y1="155" x2="915" y2="155" stroke="#d97706" stroke-width="2"/>
+          <text x="892" y="147" fill="#d97706" font-size="11" font-weight="bold" text-anchor="middle">1 : N</text>
+        </svg>
+      </div>
+
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="card-box" style="padding:12px 16px;">
+          <strong style="font-size:13px;" data-ja="① 事故類型別の免責ポリシー設計" data-ko="① 사고유형별 차등 자기부담금 설계"></strong>
+          <div style="font-size:12px; color:#475569; margin-top:3px;" data-ja="一般対物（20万ウォン）と漏水事故（50万ウォン）の免責額を保険会社マスタで保持し査定時に自動初期設定。" data-ko="일반 대물(20만)과 누수 배상(50만) 약관 자기부담금을 원수사 마스터에서 관리해 보고서 작성 시 자동 세팅."></div>
+        </div>
+        <div class="card-box" style="padding:12px 16px;">
+          <strong style="font-size:13px;" data-ja="② 複数証拠写真の1:N分離管理" data-ko="② 다중 현장 증빙사진 1:N 분리"></strong>
+          <div style="font-size:12px; color:#475569; margin-top:3px;" data-ja="原因箇所・被害箇所・見積書など枚数制限なくUUIDで安全に添付・個別削除可能。" data-ko="원인부·피해부위·견적서 등 매수 제한 없이 UUID 파일명으로 안전하게 다중 첨부 및 개별 삭제 가능."></div>
+        </div>
+        <div class="card-box" style="padding:12px 16px;">
+          <strong style="font-size:13px;" data-ja="③ 参照整合性と物理削除の防止" data-ko="③ 참조 무결성 및 종결 이력 보존"></strong>
+          <div style="font-size:12px; color:#475569; margin-top:3px;" data-ja="割当案件が存在する保険会社の削除遮断、および承認終結（APPROVED）案件の変更・削除ロック。" data-ko="사건이 배당된 보험사 삭제 차단 및 승인 종결(APPROVED)된 사건·보고서의 수정·삭제 잠금."></div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Database &amp; ERD</span><span>08 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 09: CORE BUSINESS RULES ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">08 CORE BUSINESS RULES</span>
+      <h2 class="slide-title" data-ja="4大コア業務ルール（サーバー検証ロジック）" data-ko="4대 핵심 업무 규칙 (서버 검증 로직)">4大コア業務ルール（サーバー検証ロジック）</h2>
+      <p class="slide-lead" data-ja="フロントエンド表示だけでなく、Service層とSQLで二重に検証しデータの信頼性を保証します。" data-ko="프론트엔드 미리보기뿐 아니라 Service 계층과 SQL에서 이중 검증해 데이터 무결성을 보장합니다."></p>
+
+      <div class="grid-2">
+        <div class="card-box" style="border-left:5px solid #2563eb;">
+          <h3 data-ja="① 調査員 現場訪問スケジュール重複遮断" data-ko="① 조사관 현장방문 일정 교차 중복 차단"></h3>
+          <div style="background:#0f172a; color:#bae6fd; font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:10px; border-radius:8px; margin:8px 0;">
+            WHERE investigator_id = #{investigatorId}<br>
+            &nbsp;&nbsp;AND status != 'APPROVED'<br>
+            &nbsp;&nbsp;AND visit_start &lt; #{visitEnd} AND visit_end &gt; #{visitStart}
+          </div>
+          <p style="font-size:12.5px; color:#334155;"
+             data-ja="実務の配車・訪問管理ルールを再現。同一調査員に時間帯が1分でも重なる未終結案件がある場合、衝突した案件番号と時間帯を明示して割当を遮断します。"
+             data-ko="실제 사고조사 배당 실무 규칙 구현. 동일 조사관에게 시간이 1분이라도 겹치는 미종결 방문 일정이 있으면 충돌 사건번호와 시간대를 명시해 배당을 차단합니다."></p>
+        </div>
+
+        <div class="card-box" style="border-left:5px solid #059669;">
+          <h3 data-ja="② 日常賠償 認定保険金の自動算出式" data-ko="② 일배책 최종 지급인정 보험금 서버 자동 계산"></h3>
+          <div style="background:#0f172a; color:#6ee7b7; font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:10px; border-radius:8px; margin:8px 0;">
+            liabilityLoss = round(assessedAmount × (ratio / 100.0))<br>
+            approvedAmount = max(0, liabilityLoss - deductibleAmount)
+          </div>
+          <p style="font-size:12.5px; color:#334155;"
+             data-ja="査定損害額に被保険者の責任割合(0〜100%)を乗じ、事故類型別の約款免責金額（漏水50万/一般20万等）を控除。免責額未満の場合はマイナスにならず0ウォンとして安全処理。"
+             data-ko="사정 손해액에 피보험자 책임비율(0~100%)을 곱한 뒤 사고유형별 약관 자기부담금(누수 50만/일반 20만 등)을 공제하며, 공제액 미달 시 음수가 아닌 0원으로 안전하게 처리합니다."></p>
+        </div>
+
+        <div class="card-box" style="border-left:5px solid #dc2626;">
+          <h3 data-ja="③ SLA提出期限の自動警報（提出間近・期限超過）" data-ko="③ SLA 보고서 제출기한 실시간 경보 (임박·만료)"></h3>
+          <div style="display:flex; gap:8px; margin:8px 0; flex-wrap:wrap;">
+            <span class="pill pill-red">OVERDUE: due_date &lt; TODAY (D+N)</span>
+            <span class="pill pill-amber">DUE_SOON: TODAY ≤ due_date ≤ TODAY+3</span>
+          </div>
+          <p style="font-size:12.5px; color:#334155;"
+             data-ja="未終結案件の提出期限日（due_date）と現在日付を比較し「期限超過」「提出間近(D-3以内)」「正常進行」を自動判定。一覧検索では緊急度順に最上段へ自動ソートします。"
+             data-ko="미종결 사건의 마감일(due_date)을 실시간 판정하여 [제출기간 만료], [제출임박 D-3], [정상]으로 분류하고, 사건 목록 조회 시 긴급 사건이 최상단에 자동 정렬됩니다."></p>
+        </div>
+
+        <div class="card-box" style="border-left:5px solid #7c3aed;">
+          <h3 data-ja="④ 6段階審査ワークフローと終結ロック" data-ko="④ 6단계 심사 결재 워크플로우 및 종結 잠금"></h3>
+          <div style="display:flex; gap:5px; margin:8px 0; flex-wrap:wrap; font-size:11.5px; font-weight:700;">
+            <span class="pill pill-blue">受付 → 調査中 → 審査待機 → 審査中</span>
+            <span class="pill pill-green">承認完了(LOCK)</span>
+            <span class="pill pill-amber">補完要請(再提出)</span>
+          </div>
+          <p style="font-size:12.5px; color:#334155;"
+             data-ja="現場調査日は事故発生日以前を入力不可。補完差戻し時は審査コメント必須。最終承認（APPROVED）後は報告書・写真・案件情報の改ざんや削除を全面遮断します。"
+             data-ko="현장조사일은 사고발생일 이전 입력 불가. 보완요청(반려) 시 사유 입력 필수. 최종 승인(APPROVED) 후에는 보고서·사진·사건 정보의 임의 수정 및 삭제를 전면 잠급니다."></p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Core Business Rules</span><span>09 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 10: 4 EMBEDDED DESIGN DOCS ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">09 DESIGN DOCUMENTS</span>
+      <h2 class="slide-title" data-ja="設計ドキュメント4種（クリックで詳細閲覧）" data-ko="내장 상세 설계서 4종 (카드 클릭 시 열람)">設計ドキュメント4種（クリックで詳細閲覧）</h2>
+      <p class="slide-lead" data-ja="実装コードと100%一致する4種の設計書を本ページ内に収録しています。カードをクリックすると開きます。" data-ko="실제 구현 코드와 100% 일치하는 4종의 공식 설계서를 페이지 내에 수록했습니다. 카드를 클릭하면 바로 열립니다."></p>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <button type="button" class="doc-card" onclick="openDoc('d1')">
+          <span class="pill pill-blue">DOCUMENT 01</span>
+          <h3 style="font-size:19px; margin:10px 0 6px;" data-ja="要件分析設計書" data-ko="요구사항 분석설계서">要件分析設計書</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="アクター定義（調査員・審査役）、機能要件ID一覧（FR-01〜FR-24）、非機能・セキュリティ要件明細。" data-ko="액터 정의(현장조사관·심사역), 기능 요구사항 명세표(FR-01~FR-24), 비기능 및 보안 요구사항 정의."></p>
+          <div style="margin-top:12px; color:var(--primary); font-weight:700; font-size:12.5px;" data-ja="クリックして設計書を開く →" data-ko="클릭하여 설계서 열기 →"></div>
+        </button>
+
+        <button type="button" class="doc-card" onclick="openDoc('d2')">
+          <span class="pill pill-blue">DOCUMENT 02</span>
+          <h3 style="font-size:19px; margin:10px 0 6px;" data-ja="システム分析設計書" data-ko="시스템 분석설계서">システム分析設計書</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="パッケージ責務定義、全コントローラURL・HTTPメソッド仕様表、6段階ステータス遷移ルール。" data-ko="패키지별 책임 정의, 전체 컨트롤러 URL·HTTP 메서드 명세표, 6단계 상태 전이 및 검증 규칙."></p>
+          <div style="margin-top:12px; color:var(--primary); font-weight:700; font-size:12.5px;" data-ja="クリックして設計書を開く →" data-ko="클릭하여 설계서 열기 →"></div>
+        </button>
+
+        <button type="button" class="doc-card" onclick="openDoc('d3')">
+          <span class="pill pill-amber">DOCUMENT 03</span>
+          <h3 style="font-size:19px; margin:10px 0 6px;" data-ja="データベース設計書" data-ko="데이터베이스 설계서">データベース設計書</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="MySQL 8.0 物理テーブル5種（staff_member, insurer_company, incident_case, investigation_report, report_photo）の全カラム定義書。" data-ko="MySQL 8.0 물리 테이블 5종의 전체 컬럼 타입, PK/FK/UK 제약조건 및 기본값 상세 정의서."></p>
+          <div style="margin-top:12px; color:var(--primary); font-weight:700; font-size:12.5px;" data-ja="クリックして設計書を開く →" data-ko="클릭하여 설계서 열기 →"></div>
+        </button>
+
+        <button type="button" class="doc-card" onclick="openDoc('d4')">
+          <span class="pill pill-green">DOCUMENT 04</span>
+          <h3 style="font-size:19px; margin:10px 0 6px;" data-ja="ERD ＆ 参照整合性仕様書" data-ko="ERD 및 참조 무결성 명세서">ERD ＆ 参照整合性仕様書</h3>
+          <p style="font-size:13px; color:#475569;" data-ja="カーディナリティ（1:N / 1:1）関係定義、ON DELETE CASCADE / RESTRICT方針、SLA・重複検索クエリ設計。" data-ko="테이블 간 카디널리티(1:N / 1:1) 관계, 삭제 무결성 정책 및 일정 중복·SLA 핵심 쿼리 명세."></p>
+          <div style="margin-top:12px; color:var(--primary); font-weight:700; font-size:12.5px;" data-ja="クリックして設計書を開く →" data-ko="클릭하여 설계서 열기 →"></div>
+        </button>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Design Documents</span><span>10 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 11: DEMO 1 - SLA DASHBOARD & SCHEDULE ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">10-1 IMPLEMENTATION DEMO 1 / 3</span>
+      <h2 class="slide-title" data-ja="実装 ①：SLA期限警報ダッシュボード ＆ 訪問日程重複遮断" data-ko="구현 시연 ① : SLA 기한경보 대시보드 & 방문일정 중복 차단"></h2>
+      <p class="slide-lead" data-ja="受付・審査待機・審査中・提出間近(D-3)・期限超過を一目で把握し、調査員のスケジュール衝突を未然に防ぎます。" data-ko="접수·심사대기·심사중·제출임박(D-3)·기한만료를 한눈에 파악하고 조사관의 현장방문 일정 충돌을 원천 차단합니다."></p>
+
+      <div class="grid-2">
+        <div class="mock-win" id="demoSlot1">
+          <div class="mock-bar"><span>http://localhost:8082/ (Dashboard · JA/KO)</span><span>Basecoat + MyBatis CASE SUM</span></div>
+          <div class="mock-body">
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px;">
+              <div style="border:1px solid #e2e8f0; border-radius:8px; padding:8px;">
+                <div style="font-size:10.5px; color:#64748b;" data-ja="全体案件" data-ko="전체 사건"></div>
+                <div style="font-size:20px; font-weight:800;">12</div>
+              </div>
+              <div style="border-left:4px solid #dc2626; background:#fff5f5; border-radius:8px; padding:8px;">
+                <div style="font-size:10.5px; color:#dc2626; font-weight:700;" data-ja="提出期限超過" data-ko="제출기간 만료"></div>
+                <div style="font-size:20px; font-weight:800; color:#dc2626;">2</div>
+              </div>
+              <div style="border-left:4px solid #f59e0b; background:#fffbeb; border-radius:8px; padding:8px;">
+                <div style="font-size:10.5px; color:#b45309; font-weight:700;" data-ja="提出間近(D-3)" data-ko="제출임박(D-3)"></div>
+                <div style="font-size:20px; font-weight:800; color:#b45309;">4</div>
+              </div>
+              <div style="border-left:4px solid #7c3aed; background:#f5f3ff; border-radius:8px; padding:8px;">
+                <div style="font-size:10.5px; color:#6d28d9; font-weight:700;" data-ja="審査待機 / 審査中" data-ko="심사대기 / 심사중"></div>
+                <div style="font-size:20px; font-weight:800; color:#6d28d9;">2 / 2</div>
+              </div>
+            </div>
+            <div style="background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; padding:9px 11px; border-radius:7px; font-size:11.5px; font-weight:700; margin-bottom:10px;">
+              [日程重複 / 일정 중복] 担当調査員（金 侊賢）に既に重なる現場調査予定があります: CLM-2026-0101 (10:00 ~ 12:00)
+            </div>
+            <table class="doc-tbl" style="margin:0; font-size:11px;">
+              <tr><th>SLA</th><th>Case No</th><th data-ja="類型" data-ko="유형"></th><th data-ja="担当" data-ko="담당"></th><th data-ja="状態" data-ko="상태"></th></tr>
+              <tr><td><span class="pill pill-red">D+2</span></td><td>CLM-2026-0103</td><td data-ja="マンション漏水" data-ko="아파트 누수"></td><td>金 侊賢</td><td><span class="pill pill-blue" data-ja="現場調査中" data-ko="현장조사중"></span></td></tr>
+              <tr><td><span class="pill pill-amber">D-Day</span></td><td>CLM-2026-0104</td><td data-ja="器物破損" data-ko="기물파손"></td><td>金 侊賢</td><td><span class="pill pill-dark" data-ja="受付・割当済" data-ko="접수·배당"></span></td></tr>
+              <tr><td><span class="pill pill-amber">D-2</span></td><td>CLM-2026-0101</td><td data-ja="温水配管漏水" data-ko="온수배관 누수"></td><td>金 侊賢</td><td><span class="pill pill-amber" data-ja="審査待機" data-ko="심사대기"></span></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 data-ja="実装ポイント＆検証シナリオ" data-ko="핵심 구현 포인트 및 시연 흐름"></h3>
+          <ul class="clean-list">
+            <li><div data-ja="1. ログイン画面で日韓言語切替＆調査員(inv01)・審査役(admin01)ワンクリック認証" data-ko="1. 로그인 화면 한·일 즉시 전환 및 조사관(inv01)·심사역(admin01) 인증"></div></li>
+            <li><div data-ja="2. 全社現況 / 自分の担当案件をタブ1つで切替し、4種サマリーカードから該当案件一覧へ直行" data-ko="2. 전사 현황 / 내 배당사건 탭 전환 및 4종 요약 카드 클릭 시 즉시 필터링 이동"></div></li>
+            <li><div data-ja="3. MyBatis動的SQL（keyword + status + slaFilter + 保険会社 + 調査員）複合フィルタ＆ページング" data-ko="3. MyBatis 동적 SQL(검색어+상태+SLA기한+원수사+조사관) 복합 필터 및 페이징"></div></li>
+            <li><div data-ja="4. 新規事故割当時、右側に既存訪問スケジュールを表示し、重複時間帯の登録をサーバー側で即座に遮断" data-ko="4. 신규 사건 배당 시 우측에 기존 방문일정을 표시하고 중복 시간대 입력 시 서버에서 즉시 차단"></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Implementation 1/3</span><span>11 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 12: DEMO 2 - MULTI-PHOTO & LOSS CALC ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">10-2 IMPLEMENTATION DEMO 2 / 3</span>
+      <h2 class="slide-title" data-ja="実装 ②：複数証拠写真アップロード ＆ 損害査定自動計算" data-ko="구현 시연 ② : 다중 증빙사진 업로드 & 손해사정 자동 계산"></h2>
+      <p class="slide-lead" data-ja="現場調査員が複数枚の証拠写真を分類付きで添付し、過失割合と免責金額から認定保険金を算出します。" data-ko="현장조사관이 여러 장의 증빙사진을 분류별로 첨부하고, 과실비율과 약관 자기부담금으로 지급보험금을 자동 산출합니다."></p>
+
+      <div class="grid-2">
+        <div class="mock-win" id="demoSlot2">
+          <div class="mock-bar"><span>http://localhost:8082/cases/1/report</span><span>List&lt;MultipartFile&gt; + UUID</span></div>
+          <div class="mock-body">
+            <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:10px; margin-bottom:10px;">
+              <div style="font-weight:700; color:#1e40af; margin-bottom:6px;" data-ja="損害査定・認定保険金 自動計算" data-ko="손해사정 지급인정 보험금 자동 계산"></div>
+              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center;">
+                <div style="background:#fff; padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
+                  <div style="font-size:10px; color:#64748b;" data-ja="査定損害額(A)" data-ko="사정손해액(A)"></div>
+                  <div style="font-weight:700;">4,200,000</div>
+                </div>
+                <div style="background:#fff; padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
+                  <div style="font-size:10px; color:#64748b;" data-ja="責任割合(B)" data-ko="책임비율(B)"></div>
+                  <div style="font-weight:700;">100 %</div>
+                </div>
+                <div style="background:#fff; padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
+                  <div style="font-size:10px; color:#b91c1c;" data-ja="漏水免責額(C)" data-ko="누수 자기부담금(C)"></div>
+                  <div style="font-weight:700; color:#b91c1c;">-500,000</div>
+                </div>
+                <div style="background:#1d4ed8; color:#fff; padding:6px; border-radius:6px;">
+                  <div style="font-size:10px;" data-ja="最終認定保険金" data-ko="최종 인정보험금"></div>
+                  <div style="font-weight:800;">3,700,000 ₩</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+              <div style="border:1px solid #cbd5e1; border-radius:6px; padding:6px; background:#0f172a; color:#fff;">
+                <span class="pill pill-red" style="font-size:10px;">原因箇所</span>
+                <div style="font-size:10.5px; margin-top:6px; color:#7dd3fc;">Thermal IR 42.8°C</div>
+                <div style="font-size:10px; color:#cbd5e1;">温水分配器3番バルブ漏水</div>
+              </div>
+              <div style="border:1px solid #cbd5e1; border-radius:6px; padding:6px; background:#f8fafc;">
+                <span class="pill pill-amber" style="font-size:10px;">被害箇所</span>
+                <div style="font-size:10.5px; margin-top:6px; font-weight:700;">Ceiling 54.2% RH</div>
+                <div style="font-size:10px; color:#475569;">直下階天井ボード浸水</div>
+              </div>
+              <div style="border:1px solid #cbd5e1; border-radius:6px; padding:6px; background:#f8fafc;">
+                <span class="pill pill-blue" style="font-size:10px;">見積書・領収書</span>
+                <div style="font-size:10.5px; margin-top:6px; font-weight:700;">Repair Statement</div>
+                <div style="font-size:10px; color:#475569;">内装復旧・基板交換明細</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 data-ja="実装ポイント＆検証シナリオ" data-ko="핵심 구현 포인트 및 시연 흐름"></h3>
+          <ul class="clean-list">
+            <li><div data-ja="1. 事故類型が「漏水(WATER_LEAK)」の場合、委託保険会社の漏水専用免責額(50万/30万)を自動セット" data-ko="1. 사고유형이 누수(WATER_LEAK)일 때 원수사별 누수 전용 자기부담금(50만/30만) 자동 세팅"></div></li>
+            <li><div data-ja="2. JavaScriptによるリアルタイム試算プレビュー＋サーバーService層での再計算により金額改ざんを防止" data-ko="2. JS 실시간 미리보기 + 서버 Service 계층 재계산으로 클라이언트 금액 변조 원천 방지"></div></li>
+            <li><div data-ja="3. input[multiple]による複数画像同時選択プレビュー、拡張子検査、UUID保存および個別写真削除" data-ko="3. input[multiple] 다중 사진 동시 선택 미리보기, 확장자 화이트리스트 검사, UUID 저장 및 개별 삭제"></div></li>
+            <li><div data-ja="4. 「一時保存(現場調査中)」と「審査要請提出(審査待機)」の2段階アクションを単一フォームで処理" data-ko="4. [임시저장(현장조사중)]과 [심사요청 제출(심사대기)] 2가지 상태 전이를 단일 폼에서 깔끔하게 처리"></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Implementation 2/3</span><span>12 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 13: DEMO 3 - REVIEW & A4 PRINT ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">10-3 IMPLEMENTATION DEMO 3 / 3</span>
+      <h2 class="slide-title" data-ja="実装 ③：審査デスク決裁・差戻し ＆ A4公文報告書出力" data-ko="구현 시연 ③ : 심사데스크 결재·보완반려 & A4 공문 보고서 출력"></h2>
+      <p class="slide-lead" data-ja="審査役の承認決裁後、決裁印（調査員・デスク長・最終審査）付きのA4公文様式で印刷・PDF保存できます。" data-ko="심사역 승인 결재 시 담당조사관·데스크팀장·심사결재 직인이 찍힌 A4 공문 양식으로 즉시 인쇄·PDF 저장됩니다."></p>
+
+      <div class="grid-2">
+        <div class="mock-win" id="demoSlot3">
+          <div class="mock-bar"><span>http://localhost:8082/cases/6/print (A4 Official Print)</span><span>@media print · PDF</span></div>
+          <div class="mock-body" style="background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:8px;">
+              <div>
+                <div style="font-size:14px; font-weight:800;" data-ja="日常生活賠償責任 損害査定調査報告書" data-ko="일상배상책임 손해사정 현장조사 보고서"></div>
+                <div style="font-size:10.5px; color:#475569;">Doc No: CLM-2026-0106 | 東京海上日動火災保険</div>
+              </div>
+              <table style="border-collapse:collapse; text-align:center; font-size:10px;">
+                <tr>
+                  <th style="border:1px solid #0f172a; padding:2px 6px; background:#f1f5f9;" data-ja="調査員" data-ko="조사관"></th>
+                  <th style="border:1px solid #0f172a; padding:2px 6px; background:#f1f5f9;" data-ja="デスク" data-ko="팀장"></th>
+                  <th style="border:1px solid #0f172a; padding:2px 6px; background:#f1f5f9;" data-ja="審査" data-ko="심사"></th>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #0f172a; height:34px; color:#dc2626; font-weight:800;">(金侊賢)</td>
+                  <td style="border:1px solid #0f172a; color:#dc2626; font-weight:800;">(確認済)</td>
+                  <td style="border:1px solid #0f172a; color:#dc2626; font-weight:800;">(承認済)</td>
+                </tr>
+              </table>
+            </div>
+            <table class="doc-tbl" style="margin:6px 0; font-size:10.5px;">
+              <tr><th>請求額</th><th>査定損害額(A)</th><th>責任割合(B)</th><th>免責額(C)</th><th style="background:#dbeafe;">最終認定保険金</th></tr>
+              <tr><td>4,200,000 ₩</td><td>3,800,000 ₩</td><td>90 %</td><td style="color:#dc2626;">-300,000 ₩</td><td style="font-weight:800; color:#1d4ed8;">3,120,000 ₩</td></tr>
+            </table>
+            <div style="font-size:10.5px; background:#ecfdf5; border:1px solid #6ee7b7; padding:6px 8px; border-radius:5px; color:#065f46;"
+                 data-ja="審査決裁所見: 湛水テスト証憑および被害者合意書・減価適用が妥当であり、最終支給承認・終結とする。"
+                 data-ko="심사결재 의견: 담수 테스트 증빙 및 피해자 합의서·감가 적용 적정함. 최종 지급 승인 종결 처리합니다."></div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 data-ja="実装ポイント＆検証シナリオ" data-ko="핵심 구현 포인트 및 시연 흐름"></h3>
+          <ul class="clean-list">
+            <li><div data-ja="1. 審査デスク(ADMIN)が提出済み案件を開き「審査開始」を押すと審査中(UNDER_REVIEW)へ遷移" data-ko="1. 심사데스크(ADMIN)가 제출된 사건에서 [심사 시작] 클릭 시 심사중(UNDER_REVIEW) 전환"></div></li>
+            <li><div data-ja="2. 証憑不足時は理由を入力して「補完要請(SUPPLEMENT_REQ)」へ差戻し → 調査員画面に警告バナー表示" data-ko="2. 증빙 보완 필요 시 사유 입력 후 [보완요청] 반려 → 조사관 상세화면에 보완 지시 배너 즉시 노출"></div></li>
+            <li><div data-ja="3. 「最終承認・終結(APPROVED)」決裁時、決裁日時・審査役名を記録し以降の編集・削除を完全ロック" data-ko="3. [최종 승인·종결] 결재 시 결재일시·심사역 기록 후 이후 보고서/사진 수정·삭제 완전 잠금"></div></li>
+            <li><div data-ja="4. 公文出力画面(/print)でツールバーを自動非表示(@media print)にし、決裁印＋写真台帳付きA4/PDFを即座に発行" data-ko="4. 공문 출력 화면(/print)에서 상단 툴바를 인쇄 시 자동 숨김(@media print) 처리해 결재 직인+사진대장 A4 PDF 즉시 발행"></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>ClaimFlow · Implementation 3/3</span><span>13 / 14</span></div>
+  </section>
+
+  <!-- ================= SLIDE 14: CONCLUSION & CLOUD ROADMAP ================= -->
+  <section class="slide">
+    <div>
+      <span class="sec-tag">11 CONCLUSION &amp; ROADMAP</span>
+      <h2 class="slide-title" data-ja="まとめ・習得技術・今後の拡張計画" data-ko="프로젝트 성과 · 습득 기술 · 향후 클라우드 로드맵">まとめ・習得技術・今後の拡張計画</h2>
+      <p class="slide-lead" data-ja="実務ドメイン知識をSpring Bootの堅牢な設計技法へと昇華させ、一貫した業務システムを完成させました。" data-ko="보험 실무 도메인 경험을 Spring Boot 웹 엔지니어링 기법으로 구현하여 완결성 있는 업무 시스템을 완성했습니다."></p>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card-box">
+          <h3 data-ja="プロジェクト達成成果" data-ko="프로젝트 핵심 성과"></h3>
+          <ul class="clean-list">
+            <li data-ja="受付→日程重複検証→複数写真査定→審査決裁→A4公文出力の一貫業務フローを統合実装" data-ko="접수 → 일정 중복검증 → 다중사진 사정 → 심사결재 → A4 공문출력의 전 과정 통합 구현"></li>
+            <li data-ja="SLA期限（提出間近D-3・期限超過）リアルタイム監視と動的SQL検索による実務生産性の向上" data-ko="SLA 제출기한(임박 D-3·만료) 실시간 경보와 MyBatis 동적 검색으로 실무 관리 효율 극대화"></li>
+            <li data-ja="日・韓バイリンガル対応および実装コードと完全整合する4種の設計ドキュメント整備" data-ko="일본어·한국어 양방향 실시간 전환 및 실제 코드와 100% 일치하는 4종 설계 문서 구축"></li>
+          </ul>
+        </div>
+
+        <div class="card-box">
+          <h3 data-ja="今後の拡張・クラウド計画 (Future Plans)" data-ko="향후 확장 및 AWS 배포 계획"></h3>
+          <ul class="clean-list">
+            <li data-ja="AWS本番環境デプロイ：EC2 (Ubuntu 26.04 LTS) + RDS (MySQL) + S3 証拠写真バケット移行" data-ko="AWS 실서버 배포: EC2(Ubuntu 26.04 LTS) + RDS(MySQL) + S3 증빙사진 스토리지 전환"></li>
+            <li data-ja="修理見積書・領収書画像のOCR自動金額抽出およびAI過失割合リファレンス推薦" data-ko="수리견적서·영수증 이미지 AI OCR 금액 자동 추출 및 판례 기반 과실비율 추천 연동"></li>
+            <li data-ja="SLA提出間近（D-3）・補完差戻し発生時のメール／Slack自動通知バッチ連携" data-ko="SLA 제출임박(D-3) 및 보완요청 발생 시 담당 조사관 이메일·메신저 자동 알림 스케줄러 연동"></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3 data-ja="課程を通じて習得・活用した技術スタック" data-ko="과정을 통해 습득·적용한 핵심 기술"></h3>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <span class="pill pill-blue">Java 21</span>
+          <span class="pill pill-blue">Spring Boot 4.0</span>
+          <span class="pill pill-blue">Spring Security (RBAC · BCrypt)</span>
+          <span class="pill pill-blue">MyBatis (Dynamic SQL · Pagination)</span>
+          <span class="pill pill-blue">Thymeleaf (SSR · i18n)</span>
+          <span class="pill pill-blue">MySQL 8.0</span>
+          <span class="pill pill-blue">Lombok &amp; Gradle</span>
+          <span class="pill pill-blue">Basecoat (shadcn/ui CSS)</span>
+          <span class="pill pill-amber">AWS Cloud (EC2 · RDS · S3)</span>
+          <span class="pill pill-amber">Linux (Ubuntu 26.04 LTS)</span>
+          <span class="pill pill-green">IntelliJ IDEA · Git · GitHub Pages</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span data-ja="ご清聴ありがとうございました — 金 侊賢 (キム・グァンヒョン)" data-ko="경청해 주셔서 감사합니다 — 김광현 (金 侊賢)">ご清聴ありがとうございました — 金 侊賢 (キム・グァンヒョン)</span>
+      <span>14 / 14</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal Viewer for the 4 Embedded Design Documents -->
+<div class="modal-backdrop" id="docModal" onclick="if(event.target===this) closeDoc()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <strong id="modalTitle" style="font-size:16px;">Design Document</strong>
+      <div>
+        <button type="button" class="nav-btn" onclick="window.print()" style="margin-right:6px;">Print</button>
+        <button type="button" class="nav-btn" onclick="closeDoc()" style="background:#dc2626; border-color:#dc2626;">✕ Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+let currentSlide = 0;
+let currentLang = 'ja';
+const slides = document.querySelectorAll('.slide');
+const dotsWrap = document.getElementById('slideDots');
+
+slides.forEach((_, idx) => {
+  const b = document.createElement('button');
+  b.className = 's-dot' + (idx === 0 ? ' active' : '');
+  b.textContent = String(idx + 1).padStart(2, '0');
+  b.onclick = () => showSlide(idx);
+  dotsWrap.appendChild(b);
+});
+
+function showSlide(idx) {
+  currentSlide = (idx + slides.length) % slides.length;
+  slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+  document.querySelectorAll('.s-dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+  document.getElementById('slideCounter').textContent =
+    String(currentSlide + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+}
+
+function moveSlide(delta) { showSlide(currentSlide + delta); }
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('docModal').classList.contains('open')) {
+    if (e.key === 'Escape') closeDoc();
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') moveSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') moveSlide(-1);
+});
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.getElementById('btnJa').classList.toggle('active', lang === 'ja');
+  document.getElementById('btnKo').classList.toggle('active', lang === 'ko');
+  document.querySelectorAll('[data-ja]').forEach(el => {
+    el.textContent = el.getAttribute('data-' + lang);
+  });
+}
+
+/* 4 Embedded Design Documents (JA & KO) */
+const DOCS = {
+  d1: {
+    title_ja: 'Document 01 · 要件分析設計書 (Requirements Specification)',
+    title_ko: 'Document 01 · 요구사항 분석설계서 (Requirements Specification)',
+    html_ja: `
+      <h3>1. システム目的およびアクター定義</h3>
+      <p>日常生活賠償責任保険（漏水・ペット・自転車接触・器物破損・住宅失火）の現場事故調査において、SLA期限管理・訪問スケジュール重複防止・複数証拠写真添付・免責控除自動計算・審査決裁およびA4公文出力を統合管理する。</p>
+      <table class="doc-tbl">
+        <tr><th>アクター</th><th>ロールコード</th><th>責務・権限概要</th></tr>
+        <tr><td>現場調査員</td><td><code class="k">ROLE_USER</code></td><td>担当案件の確認、現場実査、複数証拠写真添付、損害査定額入力、審査提出、公文出力</td></tr>
+        <tr><td>審査デスク管理者</td><td><code class="k">ROLE_ADMIN</code></td><td>新規事故受付・調査員訪問割当、全社SLA監視、審査中転換・最終承認・補完差戻し、委託保険会社CRUD</td></tr>
+      </table>
+      <h3>2. 機能要件一覧（主要抜粋 FR-01〜FR-14）</h3>
+      <table class="doc-tbl">
+        <tr><th>要件ID</th><th>分類</th><th>機能名</th><th>詳細仕様および検証ルール</th></tr>
+        <tr><td>FR-01</td><td>認証</td><td>社員アカウント登録・重複検査</td><td>fetch非同期APIで社員ID重複を即時確認し、BCryptで暗号化保存</td></tr>
+        <tr><td>FR-02</td><td>認証</td><td>ロールベースアクセス制御</td><td><code class="k">/admin/**</code>はADMINのみ許可、未認証時はログイン画面へ誘導</td></tr>
+        <tr><td>FR-03</td><td>多言語</td><td>日・韓リアルタイム言語切替</td><td>CookieLocaleResolver(30日)により全画面を日本語・韓国語で即時切替</td></tr>
+        <tr><td>FR-04</td><td>受付</td><td>事故案件登録・自動採番</td><td><code class="k">CLM-2026-XXXX</code>形式で自動採番し、初期状態をRECEIVEDに設定</td></tr>
+        <tr><td>FR-05</td><td>日程</td><td>調査員訪問スケジュール重複遮断</td><td>同一調査員の未終結案件と訪問開始〜終了日時が交差する場合、衝突案件番号を表示し遮断</td></tr>
+        <tr><td>FR-06</td><td>SLA</td><td>提出期限警報の自動判定</td><td>未終結かつ期限超過はOVERDUE(D+N)、D-3以内はDUE_SOONとして最優先ソート</td></tr>
+        <tr><td>FR-07</td><td>査定</td><td>類型別免責額＆認定保険金計算</td><td>漏水事故は漏水免責額、他は一般免責額を適用し <code class="k">max(0, 査定額×責任割合 - 免責額)</code> をサーバー算出</td></tr>
+        <tr><td>FR-08</td><td>証憑</td><td>複数現場写真アップロード</td><td><code class="k">List&lt;MultipartFile&gt;</code>＋拡張子検証＋UUID変換で1:Nテーブルへ保存</td></tr>
+        <tr><td>FR-09</td><td>審査</td><td>6段階審査遷移・承認終結ロック</td><td>承認完了(APPROVED)後は報告書・写真・案件情報の編集・削除を全面ロック</td></tr>
+        <tr><td>FR-10</td><td>出力</td><td>決裁欄付きA4公文報告書出力</td><td>調査員・デスク長・審査役の電子決裁印と写真台帳を含むA4印刷/PDF専用ビュー提供</td></tr>
+      </table>`,
+    html_ko: `
+      <h3>1. 시스템 목적 및 액터 정의</h3>
+      <p>일상배상책임보험(누수·반려견·자전거/PM·기물파손·주택실화) 현장 사고조사 업무에서 SLA 제출기한 관리, 조사관 방문일정 중복 방지, 다중 증빙사진 관리, 약관 자기부담금 공제 자동 계산, 심사 결재 및 A4 공문 출력을 통합 관리합니다.</p>
+      <table class="doc-tbl">
+        <tr><th>액터</th><th>권한 코드</th><th>주요 역할 및 권한 범위</th></tr>
+        <tr><td>현장 조사관</td><td><code class="k">ROLE_USER</code></td><td>배당 사건 확인, 현장실사, 다중 증빙사진 업로드, 손해사정 작성·심사제출, A4 공문 출력</td></tr>
+        <tr><td>심사데스크 관리자</td><td><code class="k">ROLE_ADMIN</code></td><td>신규 사건 접수·방문일정 배당, 전사 SLA 모니터링, 심사중 전환·최종승인·보완요청, 원수사 CRUD</td></tr>
+      </table>
+      <h3>2. 핵심 기능 요구사항 명세표 (FR-01 ~ FR-10)</h3>
+      <table class="doc-tbl">
+        <tr><th>ID</th><th>분류</th><th>기능명</th><th>상세 명세 및 서버 검증 규칙</th></tr>
+        <tr><td>FR-01</td><td>인증</td><td>조사관 가입 및 비동기 중복확인</td><td>fetch API로 사번 중복을 즉시 확인하고 BCrypt 해시로 비밀번호 암호화 저장</td></tr>
+        <tr><td>FR-02</td><td>보안</td><td>권한별 URL 접근 통제 (RBAC)</td><td><code class="k">/admin/**</code> 경로는 ADMIN 전용으로 통제하며 CSRF 토큰 검증 적용</td></tr>
+        <tr><td>FR-03</td><td>다국어</td><td>일본어(기본)·한국어 전환</td><td>CookieLocaleResolver(30일 쿠키) 기반으로 전 화면 한·일 즉시 전환</td></tr>
+        <tr><td>FR-04</td><td>접수</td><td>사건번호 자동 채번 접수</td><td><code class="k">CLM-2026-XXXX</code> 포맷 자동 채번 및 초기 상태 RECEIVED 부여</td></tr>
+        <tr><td>FR-05</td><td>일정</td><td>조사관 현장방문 일정 중복 차단</td><td>동일 조사관의 미종결 사건과 방문 시작~종료 시간이 교차하면 충돌 사건번호를 안내하며 차단</td></tr>
+        <tr><td>FR-06</td><td>SLA</td><td>제출임박·기한만료 실시간 경보</td><td>미종결 건 중 마감일 경과 시 OVERDUE(D+N), D-3 이내 시 DUE_SOON 판정 및 최상단 정렬</td></tr>
+        <tr><td>FR-07</td><td>사정</td><td>차등 자기부담금 및 지급보험금 계산</td><td>누수/일반 약관 자기부담금을 반영하여 <code class="k">max(0, 사정액×책임비율% - 자기부담금)</code> 서버 자동 산출</td></tr>
+        <tr><td>FR-08</td><td>증빙</td><td>다중 현장사진 업로드</td><td><code class="k">List&lt;MultipartFile&gt;</code> + 이미지 확장자 검증 + UUID 파일명으로 1:N 저장</td></tr>
+        <tr><td>FR-09</td><td>심사</td><td>6단계 결재 워크플로우 & 잠금</td><td>최종 승인(APPROVED) 처리 후 보고서·사진·사건 수정 및 삭제 전면 잠금</td></tr>
+        <tr><td>FR-10</td><td>출력</td><td>결재 직인 포함 A4 공문 보고서</td><td>담당조사관·팀장·심사역 직인 결재란과 현장사진 대장이 포함된 A4 인쇄/PDF 화면 제공</td></tr>
+      </table>`
+  },
+  d2: {
+    title_ja: 'Document 02 · システム分析設計書 (System Architecture & API Spec)',
+    title_ko: 'Document 02 · 시스템 분석설계서 (System Architecture & API Spec)',
+    html_ja: `
+      <h3>1. パッケージ構成（com.claimflow）</h3>
+      <table class="doc-tbl">
+        <tr><th>パッケージ</th><th>主要クラス</th><th>役割</th></tr>
+        <tr><td><code class="k">config</code></td><td>SecurityConfig, WebConfig, PasswordConfig</td><td>URL認可・BCrypt・Cookie多言語設定・アップロード静的パス連携</td></tr>
+        <tr><td><code class="k">security</code></td><td>CustomUserDetails, CustomUserDetailsService</td><td>MySQL社員テーブルとSpring Security認証セッションのアダプタ</td></tr>
+        <tr><td><code class="k">controller</code></td><td>DashboardController, IncidentCaseController, AuthController, AdminManagementController</td><td>画面ルーティング、PRGパターン、フラッシュメッセージ制御</td></tr>
+        <tr><td><code class="k">service</code></td><td>IncidentCaseService, InvestigationReportService, InsurerCompanyService, FileStorageService</td><td>日程重複検証、保険金自動計算、トランザクション制御、UUIDファイル保存</td></tr>
+        <tr><td><code class="k">mapper / dto</code></td><td>4 Mapper Interfaces + 4 XML + 6 DTOs</td><td>MyBatis動的SQL・SLA集計・ページングクエリ実行</td></tr>
+      </table>
+      <h3>2. 主要エンドポイント仕様</h3>
+      <table class="doc-tbl">
+        <tr><th>Method</th><th>URI</th><th>権限</th><th>処理内容</th></tr>
+        <tr><td>GET</td><td><code class="k">/</code></td><td>USER/ADMIN</td><td>4種サマリー指標カード＋進行中案件ワークリスト表示</td></tr>
+        <tr><td>GET</td><td><code class="k">/cases</code></td><td>USER/ADMIN</td><td>動的検索（キーワード・状態・SLA・保険会社・調査員）＋ページング</td></tr>
+        <tr><td>GET / POST</td><td><code class="k">/cases/{id}/report</code></td><td>担当者/ADMIN</td><td>損害査定報告書の作成・一時保存(INVESTIGATING)・審査提出(REVIEW_WAITING)</td></tr>
+        <tr><td>GET</td><td><code class="k">/cases/{id}/print</code></td><td>USER/ADMIN</td><td>A4決裁欄・写真台帳付き公文損害査定報告書出力</td></tr>
+        <tr><td>GET / POST</td><td><code class="k">/admin/cases/new</code></td><td>ADMIN</td><td>新規事故受付および訪問日程重複検証・割当</td></tr>
+        <tr><td>POST</td><td><code class="k">/admin/cases/{id}/approve</code></td><td>ADMIN</td><td>最終承認決裁（APPROVED転換＋編集ロック）</td></tr>
+        <tr><td>POST</td><td><code class="k">/admin/cases/{id}/supplement</code></td><td>ADMIN</td><td>理由必須の補完要請（SUPPLEMENT_REQ差戻し）</td></tr>
+      </table>`,
+    html_ko: `
+      <h3>1. 패키지 구조 (com.claimflow)</h3>
+      <table class="doc-tbl">
+        <tr><th>패키지</th><th>주요 클래스</th><th>담당 책임</th></tr>
+        <tr><td><code class="k">config</code></td><td>SecurityConfig, WebConfig, PasswordConfig</td><td>URL 권한 통제, BCrypt 빈, 쿠키 다국어 리졸버, 업로드 리소스 핸들러</td></tr>
+        <tr><td><code class="k">security</code></td><td>CustomUserDetails, CustomUserDetailsService</td><td>MySQL 직원 계정 조회 및 Spring Security 인증 객체 변환</td></tr>
+        <tr><td><code class="k">controller</code></td><td>DashboardController, IncidentCaseController, AuthController, AdminManagementController</td><td>요청 바인딩, PRG 리다이렉트, 다국어 뷰 렌더링</td></tr>
+        <tr><td><code class="k">service</code></td><td>IncidentCaseService, InvestigationReportService, InsurerCompanyService, FileStorageService</td><td>방문일정 중복 검증, 지급보험금 자동 산출, 트랜잭션, 다중 이미지 UUID 저장</td></tr>
+        <tr><td><code class="k">mapper / dto</code></td><td>4 Mapper Interfaces + 4 XML + 6 DTOs</td><td>MyBatis 동적 검색, SLA 집계, LIMIT/OFFSET 페이징 SQL</td></tr>
+      </table>
+      <h3>2. 주요 URL 엔드포인트 명세</h3>
+      <table class="doc-tbl">
+        <tr><th>Method</th><th>URI</th><th>권한</th><th>처리 기능</th></tr>
+        <tr><td>GET</td><td><code class="k">/</code></td><td>USER/ADMIN</td><td>4종 요약 지표 카드 + 진행 중 사건 워크리스트 표시</td></tr>
+        <tr><td>GET</td><td><code class="k">/cases</code></td><td>USER/ADMIN</td><td>다중 조건 동적 검색(키워드·상태·SLA·원수사·조사관) 및 페이징</td></tr>
+        <tr><td>GET / POST</td><td><code class="k">/cases/{id}/report</code></td><td>담당자/ADMIN</td><td>조사보고서 임시저장(INVESTIGATING) 및 심사제출(REVIEW_WAITING), 다중 사진 업로드</td></tr>
+        <tr><td>GET</td><td><code class="k">/cases/{id}/print</code></td><td>USER/ADMIN</td><td>결재란 및 현장사진 대장 포함 A4 공문 조사보고서 인쇄 뷰</td></tr>
+        <tr><td>GET / POST</td><td><code class="k">/admin/cases/new</code></td><td>ADMIN</td><td>신규 사건 접수 및 조사관 방문일정 중복 검증·배당</td></tr>
+        <tr><td>POST</td><td><code class="k">/admin/cases/{id}/approve</code></td><td>ADMIN</td><td>최종 승인 결재 (APPROVED 전환 및 수정 잠금)</td></tr>
+        <tr><td>POST</td><td><code class="k">/admin/cases/{id}/supplement</code></td><td>ADMIN</td><td>사유 필수 보완요청(SUPPLEMENT_REQ 반려) 처리</td></tr>
+      </table>`
+  },
+  d3: {
+    title_ja: 'Document 03 · データベース設計書 (Physical Table Dictionary)',
+    title_ko: 'Document 03 · 데이터베이스 설계서 (물리 테이블 명세서)',
+    html_ja: `
+      <h3>1. incident_case（日常賠償事故案件テーブル）</h3>
+      <table class="doc-tbl">
+        <tr><th>カラム名</th><th>型</th><th>制約</th><th>説明</th></tr>
+        <tr><td>case_id</td><td>BIGINT</td><td>PK, AUTO_INCREMENT</td><td>案件識別ID</td></tr>
+        <tr><td>case_number</td><td>VARCHAR(30)</td><td>NOT NULL, UNIQUE</td><td>自動採番コード（例: CLM-2026-0101）</td></tr>
+        <tr><td>company_id / investigator_id</td><td>BIGINT</td><td>NOT NULL, FK</td><td>委託保険会社ID / 担当調査員ID</td></tr>
+        <tr><td>incident_type</td><td>VARCHAR(30)</td><td>NOT NULL</td><td>WATER_LEAK / PET_BITE / MOBILITY_CONTACT / PROPERTY_DAMAGE / FIRE_SMOKE</td></tr>
+        <tr><td>incident_date / due_date</td><td>DATE</td><td>NOT NULL</td><td>事故発生日 / SLA報告書提出期限日</td></tr>
+        <tr><td>visit_start / visit_end</td><td>DATETIME</td><td>NULLABLE</td><td>現場訪問開始・終了予定日時（重複検証対象）</td></tr>
+        <tr><td>claimed_amount</td><td>BIGINT</td><td>NOT NULL</td><td>被害者請求見積額（KRW）</td></tr>
+        <tr><td>status</td><td>VARCHAR(30)</td><td>DEFAULT 'RECEIVED'</td><td>RECEIVED / INVESTIGATING / REVIEW_WAITING / UNDER_REVIEW / SUPPLEMENT_REQ / APPROVED</td></tr>
+      </table>
+      <h3>2. investigation_report（損害査定報告書）＆ report_photo（証拠写真1:N）</h3>
+      <table class="doc-tbl">
+        <tr><th>テーブル</th><th>主要カラム</th><th>型・制約</th><th>説明</th></tr>
+        <tr><td>investigation_report</td><td>report_id / case_id</td><td>BIGINT PK / UK FK</td><td>案件あたり1件の査定報告書（ON DELETE CASCADE）</td></tr>
+        <tr><td>investigation_report</td><td>assessed_amount / liability_ratio</td><td>BIGINT / INT(0..100)</td><td>調査員査定損害額 / 被保険者責任割合(%)</td></tr>
+        <tr><td>investigation_report</td><td>deductible_amount / approved_amount</td><td>BIGINT NOT NULL</td><td>約款自己負担金 / サーバー自動算出の最終認定保険金</td></tr>
+        <tr><td>investigation_report</td><td>reviewer_id / reviewer_comment</td><td>BIGINT / TEXT</td><td>決裁審査役IDおよび承認・差戻しコメント</td></tr>
+        <tr><td>report_photo</td><td>photo_id / report_id</td><td>BIGINT PK / FK</td><td>報告書に対する1:N複数写真添付（ON DELETE CASCADE）</td></tr>
+        <tr><td>report_photo</td><td>photo_category / saved_name</td><td>VARCHAR(30) / VARCHAR(255)</td><td>写真区分（原因・被害・全景・見積書）およびUUID保存名</td></tr>
+      </table>`,
+    html_ko: `
+      <h3>1. incident_case (일상배상 사고 사건 테이블)</h3>
+      <table class="doc-tbl">
+        <tr><th>컬럼명</th><th>데이터 타입</th><th>제약조건</th><th>설명</th></tr>
+        <tr><td>case_id</td><td>BIGINT</td><td>PK, AUTO_INCREMENT</td><td>사건 고유 식별자</td></tr>
+        <tr><td>case_number</td><td>VARCHAR(30)</td><td>NOT NULL, UNIQUE</td><td>사건번호 자동채번 (예: CLM-2026-0101)</td></tr>
+        <tr><td>company_id / investigator_id</td><td>BIGINT</td><td>NOT NULL, FK</td><td>위탁 원수보험사 FK / 담당 조사관 FK</td></tr>
+        <tr><td>incident_type</td><td>VARCHAR(30)</td><td>NOT NULL</td><td>WATER_LEAK / PET_BITE / MOBILITY_CONTACT / PROPERTY_DAMAGE / FIRE_SMOKE</td></tr>
+        <tr><td>incident_date / due_date</td><td>DATE</td><td>NOT NULL</td><td>사고발생일 / 보고서 제출마감일 (SLA 경보 기준)</td></tr>
+        <tr><td>visit_start / visit_end</td><td>DATETIME</td><td>NULLABLE</td><td>현장조사 방문 시작·종료 예정일시 (일정 중복 검증 기준)</td></tr>
+        <tr><td>claimed_amount</td><td>BIGINT</td><td>NOT NULL</td><td>피해자 청구추정 금액 (원)</td></tr>
+        <tr><td>status</td><td>VARCHAR(30)</td><td>DEFAULT 'RECEIVED'</td><td>RECEIVED / INVESTIGATING / REVIEW_WAITING / UNDER_REVIEW / SUPPLEMENT_REQ / APPROVED</td></tr>
+      </table>
+      <h3>2. investigation_report (조사보고서) &amp; report_photo (다중 증빙사진 1:N)</h3>
+      <table class="doc-tbl">
+        <tr><th>테이블</th><th>주요 컬럼</th><th>타입·제약</th><th>설명</th></tr>
+        <tr><td>investigation_report</td><td>report_id / case_id</td><td>BIGINT PK / UK FK</td><td>사건당 1건 손해사정 보고서 (ON DELETE CASCADE)</td></tr>
+        <tr><td>investigation_report</td><td>assessed_amount / liability_ratio</td><td>BIGINT / INT(0..100)</td><td>조사관 사정 손해액 / 피보험자 책임비율(%)</td></tr>
+        <tr><td>investigation_report</td><td>deductible_amount / approved_amount</td><td>BIGINT NOT NULL</td><td>적용 자기부담금 / 서버 자동 산출 최종 지급인정 보험금</td></tr>
+        <tr><td>investigation_report</td><td>reviewer_id / reviewer_comment</td><td>BIGINT / TEXT</td><td>결재 심사역 ID 및 승인·보완요청 코멘트</td></tr>
+        <tr><td>report_photo</td><td>photo_id / report_id</td><td>BIGINT PK / FK</td><td>보고서 1건당 N장의 현장 증빙사진 첨부</td></tr>
+        <tr><td>report_photo</td><td>photo_category / saved_name</td><td>VARCHAR(30) / VARCHAR(255)</td><td>사진 분류(원인부·피해부위·전경·견적서) 및 UUID 파일명</td></tr>
+      </table>`
+  },
+  d4: {
+    title_ja: 'Document 04 · ERD ＆ 参照整合性・コアSQL設計書',
+    title_ko: 'Document 04 · ERD 및 참조 무결성 · 핵심 SQL 설계서',
+    html_ja: `
+      <h3>1. エンティティ関係（Cardinality）および削除整合性ポリシー</h3>
+      <table class="doc-tbl">
+        <tr><th>親テーブル</th><th>子テーブル</th><th>関係</th><th>整合性ルール</th></tr>
+        <tr><td>insurer_company</td><td>incident_case</td><td>1 : N</td><td>RESTRICT（割当案件が1件でもある保険会社はService検証で削除遮断）</td></tr>
+        <tr><td>staff_member</td><td>incident_case</td><td>1 : N</td><td>RESTRICT（担当調査員アカウントの履歴保全）</td></tr>
+        <tr><td>incident_case</td><td>investigation_report</td><td>1 : 1</td><td>CASCADE（未終結案件削除時のみ連動、APPROVED終結案件は削除自体を遮断）</td></tr>
+        <tr><td>investigation_report</td><td>report_photo</td><td>1 : N</td><td>CASCADE（報告書に紐づく複数UUID写真メタデータを管理）</td></tr>
+      </table>
+      <h3>2. 訪問スケジュール交差重複検証アルゴリズム</h3>
+      <p>既存の訪問区間 <code class="k">[StartA, EndA]</code> と新規割当区間 <code class="k">[StartB, EndB]</code> が重なる必要十分条件は <code class="k">StartA &lt; EndB AND EndA &gt; StartB</code> です。終了時刻と次の開始時刻が一致する連続訪問（例: 10:00〜12:00 と 12:00〜14:00）は正常許可されます。</p>`,
+    html_ko: `
+      <h3>1. 엔티티 관계(Cardinality) 및 참조 무결성 정책</h3>
+      <table class="doc-tbl">
+        <tr><th>부모 테이블</th><th>자식 테이블</th><th>관계</th><th>참조 무결성 및 삭제 정책</th></tr>
+        <tr><td>insurer_company</td><td>incident_case</td><td>1 : N</td><td>RESTRICT (배당된 사건이 1건이라도 존재하는 원수보험사는 삭제 차단)</td></tr>
+        <tr><td>staff_member</td><td>incident_case</td><td>1 : N</td><td>RESTRICT (담당 조사관 배당 이력 보존)</td></tr>
+        <tr><td>incident_case</td><td>investigation_report</td><td>1 : 1</td><td>CASCADE (미종결 사건 삭제 시 연동, 단 APPROVED 종결 사건은 삭제 자체를 차단)</td></tr>
+        <tr><td>investigation_report</td><td>report_photo</td><td>1 : N</td><td>CASCADE (보고서에 귀속된 다중 증빙사진 메타데이터 관리)</td></tr>
+      </table>
+      <h3>2. 조사관 방문일정 교차 중복 판정 알고리즘</h3>
+      <p>기존 방문 구간 <code class="k">[StartA, EndA]</code> 와 신규 배당 구간 <code class="k">[StartB, EndB]</code> 가 겹치는 필요충분조건은 <code class="k">StartA &lt; EndB AND EndA &gt; StartB</code> 입니다. 앞 방문 종료시각과 다음 방문 시작시각이 맞닿는 연속 일정(예: 10:00~12:00 직후 12:00~14:00)은 정상 허용되도록 정밀하게 설계했습니다.</p>`
+  }
+};
+
+function openDoc(key) {
+  const d = DOCS[key];
+  document.getElementById('modalTitle').textContent = currentLang === 'ja' ? d.title_ja : d.title_ko;
+  document.getElementById('modalContent').innerHTML = currentLang === 'ja' ? d.html_ja : d.html_ko;
+  document.getElementById('docModal').classList.add('open');
+}
+function closeDoc() {
+  document.getElementById('docModal').classList.remove('open');
+}
+
+/*
+ * Demo Videos Configuration:
+ * - YouTube URL (e.g. "https://youtu.be/xxxx" or "https://www.youtube.com/watch?v=xxxx")
+ * - OR local relative mp4 path inside docs/ (e.g. "videos/demo1.mp4")
+ */
+const DEMO_VIDEOS = {
+  demoSlot1: "",
+  demoSlot2: "",
+  demoSlot3: ""
+};
+
+function applyDemoVideos() {
+  Object.entries(DEMO_VIDEOS).forEach(([slotId, url]) => {
+    if (!url || !url.trim()) return;
+    const el = document.getElementById(slotId);
+    if (!el) return;
+    const trimmed = url.trim();
+    const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([A-Za-z0-9_-]{6,})/);
+    if (ytMatch) {
+      el.innerHTML = `<iframe width="100%" height="305" src="https://www.youtube.com/embed/${ytMatch[1]}" title="Demo Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="display:block;"></iframe>`;
+    } else {
+      el.innerHTML = `<video src="${trimmed}" controls preload="metadata" style="width:100%; max-height:305px; display:block; background:#09090b;"></video>`;
+    }
+  });
+}
+
+setLang('ja');
+applyDemoVideos();
+</script>
+</body>
+</html>

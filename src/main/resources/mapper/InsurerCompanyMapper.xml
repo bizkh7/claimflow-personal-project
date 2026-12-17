@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.claimflow.mapper.InsurerCompanyMapper">
+
+    <select id="findAll" resultType="com.claimflow.dto.InsurerCompanyDTO">
+        SELECT ic.*,
+               (SELECT COUNT(*) FROM incident_case c WHERE c.company_id = ic.company_id) AS case_count
+        FROM insurer_company ic
+        ORDER BY ic.company_id ASC
+    </select>
+
+    <select id="findById" parameterType="long" resultType="com.claimflow.dto.InsurerCompanyDTO">
+        SELECT ic.*,
+               (SELECT COUNT(*) FROM incident_case c WHERE c.company_id = ic.company_id) AS case_count
+        FROM insurer_company ic
+        WHERE ic.company_id = #{companyId}
+    </select>
+
+    <insert id="insert" parameterType="com.claimflow.dto.InsurerCompanyDTO" useGeneratedKeys="true" keyProperty="companyId">
+        INSERT INTO insurer_company (
+            company_code, name, name_ja, general_deductible, leak_deductible,
+            contact_dept, contact_dept_ja, contact_phone, sla_days
+        ) VALUES (
+            #{companyCode}, #{name}, #{nameJa}, #{generalDeductible}, #{leakDeductible},
+            #{contactDept}, #{contactDeptJa}, #{contactPhone}, COALESCE(#{slaDays}, 14)
+        )
+    </insert>
+
+    <update id="update" parameterType="com.claimflow.dto.InsurerCompanyDTO">
+        UPDATE insurer_company
+        SET company_code = #{companyCode},
+            name = #{name},
+            name_ja = #{nameJa},
+            general_deductible = #{generalDeductible},
+            leak_deductible = #{leakDeductible},
+            contact_dept = #{contactDept},
+            contact_dept_ja = #{contactDeptJa},
+            contact_phone = #{contactPhone},
+            sla_days = COALESCE(#{slaDays}, 14)
+        WHERE company_id = #{companyId}
+    </update>
+
+    <delete id="delete" parameterType="long">
+        DELETE FROM insurer_company WHERE company_id = #{companyId}
+    </delete>
+
+    <select id="countCasesByCompanyId" parameterType="long" resultType="int">
+        SELECT COUNT(*) FROM incident_case WHERE company_id = #{companyId}
+    </select>
+
+</mapper>

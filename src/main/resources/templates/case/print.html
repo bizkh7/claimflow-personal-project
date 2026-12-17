@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${incidentCase.caseNumber} + ' — Report'">Official Report</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #e4e4e7;
+            font-family: "Pretendard Variable", "Noto Sans JP", sans-serif;
+            color: #09090b;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+        .print-bar {
+            height: 48px;
+            background: #ffffff;
+            border-bottom: 1px solid #d4d4d8;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .bar-btn {
+            display: inline-flex;
+            align-items: center;
+            height: 30px;
+            padding: 0 12px;
+            border-radius: 6px;
+            border: 1px solid #e4e4e7;
+            background: #ffffff;
+            color: #09090b;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            margin-left: 4px;
+        }
+        .bar-btn-primary {
+            background: #18181b;
+            border-color: #18181b;
+            color: #fafafa;
+        }
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 20px auto;
+            background: #ffffff;
+            padding: 16mm;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .doc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #18181b;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+        .doc-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 3px 0 5px;
+            letter-spacing: -0.02em;
+        }
+        .stamp-table {
+            border-collapse: collapse;
+            text-align: center;
+        }
+        .stamp-table th, .stamp-table td {
+            border: 1px solid #27272a;
+            width: 66px;
+        }
+        .stamp-table th {
+            background: #fafafa;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px;
+        }
+        .stamp-table td {
+            height: 52px;
+            vertical-align: middle;
+        }
+        .red-seal {
+            display: inline-block;
+            border: 1.5px solid #dc2626;
+            color: #dc2626;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            line-height: 37px;
+            font-weight: 700;
+            font-size: 10px;
+        }
+        .sec-heading {
+            font-size: 13px;
+            font-weight: 700;
+            border-left: 3px solid #18181b;
+            padding-left: 8px;
+            margin: 16px 0 6px;
+        }
+        table.official-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
+        }
+        table.official-tbl th, table.official-tbl td {
+            border: 1px solid #52525b;
+            padding: 6px 8px;
+            vertical-align: top;
+        }
+        table.official-tbl th {
+            background: #fafafa;
+            width: 18%;
+            text-align: left;
+            font-weight: 600;
+        }
+        .photo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .photo-box {
+            border: 1px solid #52525b;
+            padding: 6px;
+            page-break-inside: avoid;
+        }
+        .photo-box img {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            border: 1px solid #e4e4e7;
+        }
+        @media print {
+            body { background: #fff; }
+            .print-bar { display: none !important; }
+            .a4-sheet { margin: 0; box-shadow: none; width: 100%; padding: 10mm; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="print-bar">
+    <div style="font-weight:600; font-size:13px;">
+        <span>ClaimFlow</span>
+        <span style="color:#a1a1aa; margin:0 6px;">/</span>
+        <span th:text="${incidentCase.caseNumber}"></span>
+    </div>
+    <div>
+        <a th:href="@{/cases/{id}/print(id=${incidentCase.caseId}, lang='ja')}" class="bar-btn">JA</a>
+        <a th:href="@{/cases/{id}/print(id=${incidentCase.caseId}, lang='ko')}" class="bar-btn">KO</a>
+        <button type="button" class="bar-btn bar-btn-primary" onclick="window.print()"
+                th:text="${lang == 'ja' ? 'A4 印刷 / PDF保存' : 'A4 인쇄 / PDF 저장'}"></button>
+    </div>
+</div>
+
+<div class="a4-sheet">
+    <div class="doc-top">
+        <div>
+            <div style="font-size:11px; color:#71717a; letter-spacing:0.04em;">CLAIMFLOW LOSS ADJUSTMENT</div>
+            <div class="doc-title" th:text="${lang == 'ja' ? '日常生活賠償責任 損害査定調査報告書' : '일상배상책임 손해사정 조사보고서'}"></div>
+            <div style="font-size:12px; color:#3f3f46;">
+                <span th:text="(${lang == 'ja' ? '文書番号 ' : '문서번호 '}) + ${incidentCase.caseNumber}"></span>
+                <span> · </span>
+                <span th:text="(${lang == 'ja' ? '発行日 ' : '발행일 '}) + ${printDate}"></span>
+                <span> · </span>
+                <span th:text="(${lang == 'ja' ? '提出先 ' : '수신처 '}) + ${incidentCase.getDisplayCompanyName(lang)}"></span>
+            </div>
+        </div>
+
+        <table class="stamp-table">
+            <tr>
+                <th th:text="${lang == 'ja' ? '担当調査員' : '담당조사관'}"></th>
+                <th th:text="${lang == 'ja' ? 'デスク長' : '데스크팀장'}"></th>
+                <th th:text="${lang == 'ja' ? '最終審査' : '심사결재'}"></th>
+            </tr>
+            <tr>
+                <td><span th:if="${report != null}" class="red-seal" th:text="${incidentCase.investigatorName}"></span></td>
+                <td><span th:if="${incidentCase.status == 'UNDER_REVIEW' or incidentCase.status == 'APPROVED'}" class="red-seal" th:text="${lang == 'ja' ? '確認済' : '검토필'}"></span></td>
+                <td><span th:if="${incidentCase.status == 'APPROVED'}" class="red-seal" th:text="${lang == 'ja' ? '承認済' : '승인필'}"></span></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="sec-heading" th:text="${lang == 'ja' ? '1. 保険契約および事故概要' : '1. 보험계약 및 사고 개요'}"></div>
+    <table class="official-tbl">
+        <tr>
+            <th th:text="${lang == 'ja' ? '委託保険会社' : '위탁 원수보험사'}"></th>
+            <td style="width:32%;" th:text="${incidentCase.getDisplayCompanyName(lang)}"></td>
+            <th th:text="${lang == 'ja' ? '証券番号' : '증권번호'}"></th>
+            <td style="width:32%;" th:text="${incidentCase.policyNumber}"></td>
+        </tr>
+        <tr>
+            <th th:text="${lang == 'ja' ? '被保険者' : '피보험자'}"></th>
+            <td th:text="${incidentCase.insuredName}"></td>
+            <th th:text="${lang == 'ja' ? '被害者 (請求人)' : '피해자 (청구인)'}"></th>
+            <td th:text="${incidentCase.victimName} + (${incidentCase.victimPhone != null ? ' (' + incidentCase.victimPhone + ')' : ''})"></td>
+        </tr>
+        <tr>
+            <th th:text="${lang == 'ja' ? '事故発生日' : '사고발생일'}"></th>
+            <td th:text="${incidentCase.incidentDate}"></td>
+            <th th:text="${lang == 'ja' ? '現場調査日' : '현장조사일'}"></th>
+            <td th:text="${report != null ? report.actualVisitDate : '-'}"></td>
+        </tr>
+        <tr>
+            <th th:text="${lang == 'ja' ? '事故区分' : '사고유형'}"></th>
+            <td th:text="#{'type.' + ${incidentCase.incidentType}}"></td>
+            <th th:text="${lang == 'ja' ? '担当調査員' : '담당 조사관'}"></th>
+            <td th:text="${incidentCase.getDisplayInvestigatorName(lang)}"></td>
+        </tr>
+        <tr>
+            <th th:text="${lang == 'ja' ? '発生場所' : '사고장소'}"></th>
+            <td colspan="3" th:text="${incidentCase.getDisplayLocation(lang)}"></td>
+        </tr>
+        <tr>
+            <th th:text="${lang == 'ja' ? '受付概要' : '접수내용'}"></th>
+            <td colspan="3" th:text="${incidentCase.getDisplaySummary(lang)}"></td>
+        </tr>
+    </table>
+
+    <div class="sec-heading" th:text="${lang == 'ja' ? '2. 現場調査結果および賠償責任検討' : '2. 현장조사 결과 및 배상책임 검토'}"></div>
+    <table class="official-tbl" th:if="${report != null}">
+        <tr>
+            <th th:text="${lang == 'ja' ? '事故原因確認' : '사고원인 및 확인'}"></th>
+            <td style="white-space: pre-line;" th:text="${report.causeDetail}"></td>
+        </tr>
+        <tr>
+            <th th:text="${lang == 'ja' ? '賠償責任意見' : '배상책임·과실 의견'}"></th>
+            <td style="white-space: pre-line;" th:text="${report.liabilityOpinion}"></td>
+        </tr>
+        <tr>
+            <th th:text="${lang == 'ja' ? '損害査定内訳' : '손해액 사정 내역'}"></th>
+            <td style="white-space: pre-line;" th:text="${report.damageAssessmentDetail}"></td>
+        </tr>
+    </table>
+
+    <div class="sec-heading" th:text="${lang == 'ja' ? '3. 損害査定・認定保険金明細' : '3. 손해사정 및 지급인정 보험금 산출 명세'}"></div>
+    <table class="official-tbl" style="text-align:center;" th:if="${report != null}">
+        <tr>
+            <th style="text-align:center; width:20%;" th:text="${lang == 'ja' ? '請求額' : '청구액'}"></th>
+            <th style="text-align:center; width:20%;" th:text="${lang == 'ja' ? '査定損害額 (A)' : '사정 손해액 (A)'}"></th>
+            <th style="text-align:center; width:15%;" th:text="${lang == 'ja' ? '責任割合 (B)' : '책임비율 (B)'}"></th>
+            <th style="text-align:center; width:20%;" th:text="${lang == 'ja' ? '自己負担額 (C)' : '자기부담금 (C)'}"></th>
+            <th style="text-align:center; width:25%; background:#f4f4f5;" th:text="${lang == 'ja' ? '最終認定保険金' : '최종 지급인정 보험금'}"></th>
+        </tr>
+        <tr style="font-weight:600; font-size:13px;">
+            <td th:text="${#numbers.formatInteger(incidentCase.claimedAmount, 1, 'COMMA')} + ' KRW'"></td>
+            <td th:text="${#numbers.formatInteger(report.assessedAmount, 1, 'COMMA')} + ' KRW'"></td>
+            <td th:text="${report.liabilityRatio} + ' %'"></td>
+            <td th:text="'-' + ${#numbers.formatInteger(report.deductibleAmount, 1, 'COMMA')} + ' KRW'"></td>
+            <td style="font-weight:700; font-size:13.5px;"
+                th:text="${#numbers.formatInteger(report.approvedAmount, 1, 'COMMA')} + ' KRW'"></td>
+        </tr>
+        <tr th:if="${report.reviewerComment != null}">
+            <th style="text-align:center;" th:text="${lang == 'ja' ? '審査決裁所見' : '심사 결재 의견'}"></th>
+            <td colspan="4" style="text-align:left;" th:text="${report.reviewerComment}"></td>
+        </tr>
+    </table>
+
+    <div th:if="${report != null and !#lists.isEmpty(report.photos)}">
+        <div class="sec-heading" th:text="${lang == 'ja' ? '4. 現場証拠写真台帳' : '4. 현장 증빙사진 첨부 대장'}"></div>
+        <div class="photo-grid">
+            <div class="photo-box" th:each="ph, stat : ${report.photos}">
+                <img th:src="@{/uploads/{f}(f=${ph.savedName})}" alt="Evidence">
+                <div style="margin-top:4px; font-size:11px;">
+                    <strong th:text="${stat.count} + '. [' + #{'photo.' + ${ph.photoCategory}} + '] '"></strong>
+                    <span th:text="${ph.caption}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

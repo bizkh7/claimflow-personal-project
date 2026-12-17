@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headFragment(#{btn.writeReport})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbarFragment}"></header>
+
+<main class="sh-container-narrow">
+    <div class="sh-page-header">
+        <div>
+            <h1 class="sh-page-title">
+                <span th:text="#{btn.writeReport}">報告書編集</span>
+                <span class="num" style="color:#71717a; font-weight:500; margin-left:6px;" th:text="${incidentCase.caseNumber}"></span>
+            </h1>
+            <p class="sh-page-desc">
+                <span th:text="${incidentCase.getDisplayCompanyName(lang)}"></span>
+                <span> · </span>
+                <span th:text="#{'type.' + ${incidentCase.incidentType}}"></span>
+                <span> · </span>
+                <span th:text="(${lang == 'ja' ? '事故日 ' : '사고일 '}) + ${incidentCase.incidentDate}"></span>
+            </p>
+        </div>
+        <a th:href="@{/cases/{id}(id=${incidentCase.caseId})}" class="btn" data-variant="outline" data-size="sm"
+           th:text="${lang == 'ja' ? 'キャンセル' : '돌아가기'}"></a>
+    </div>
+
+    <div th:if="${errorMessage}" class="sh-notice sh-notice-error" th:text="${errorMessage}"></div>
+    <div th:if="${successMessage}" class="sh-notice sh-notice-ok" th:text="${successMessage}"></div>
+
+    <!-- Existing Photos (Separate form context) -->
+    <section th:if="${report.photos != null and !#lists.isEmpty(report.photos)}" class="card" style="margin-bottom:16px;">
+        <header>
+            <h3 th:text="${lang == 'ja' ? '登録済みの添付写真' : '등록된 첨부 사진'}"></h3>
+        </header>
+        <section>
+            <div class="sh-photo-grid">
+                <div class="sh-photo-card" th:each="ph : ${report.photos}">
+                    <img th:src="@{/uploads/{f}(f=${ph.savedName})}" style="height:120px;" alt="Photo">
+                    <div style="padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div style="min-width:0;">
+                            <div style="font-size:11px; font-weight:600; color:#71717a;" th:text="#{'photo.' + ${ph.photoCategory}}"></div>
+                            <div style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" th:text="${ph.caption}"></div>
+                        </div>
+                        <form th:action="@{/cases/{cid}/photos/{pid}/delete(cid=${incidentCase.caseId}, pid=${ph.photoId})}"
+                              method="post" style="margin:0;">
+                            <button type="submit" class="btn" data-variant="ghost" data-size="xs"
+                                    th:text="${lang == 'ja' ? '削除' : '삭제'}"></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <!-- Report Form -->
+    <form th:action="@{/cases/{id}/report(id=${incidentCase.caseId})}" method="post"
+          enctype="multipart/form-data" class="card">
+        <section style="display:flex; flex-direction:column; gap:18px; padding-top:20px;">
+            <div class="sh-form-row-2">
+                <div class="field">
+                    <label class="label" th:text="${lang == 'ja' ? '現場調査日' : '현장조사 실시일'}"></label>
+                    <input type="date" name="actualVisitDate" th:value="${report.actualVisitDate}"
+                           th:min="${incidentCase.incidentDate}" class="input" required>
+                </div>
+                <div class="field">
+                    <label class="label" th:text="${lang == 'ja' ? '請求見積額 / 基本免責額' : '청구추정액 / 약관 기본 자기부담금'}"></label>
+                    <input type="text" class="input num" readonly style="background:#fafafa; color:#52525b;"
+                           th:value="${#numbers.formatInteger(incidentCase.claimedAmount, 1, 'COMMA')} + ' / -' + ${#numbers.formatInteger(incidentCase.defaultDeductibleForType, 1, 'COMMA')} + ' KRW'">
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label" th:text="${lang == 'ja' ? '事故原因および現場確認内容' : '사고원인 및 현장확인 결과'}"></label>
+                <textarea name="causeDetail" class="textarea" rows="3" required th:text="${report.causeDetail}"></textarea>
+            </div>
+
+            <div class="field">
+                <label class="label" th:text="${lang == 'ja' ? '賠償責任・過失割合の検討意見' : '법률상 배상책임 및 과실비율 검토 의견'}"></label>
+                <textarea name="liabilityOpinion" class="textarea" rows="3" required th:text="${report.liabilityOpinion}"></textarea>
+            </div>
+
+            <div class="field">
+                <label class="label" th:text="${lang == 'ja' ? '損害査定明細' : '손해액 사정 세부 내역'}"></label>
+                <textarea name="damageAssessmentDetail" class="textarea" rows="2" th:text="${report.damageAssessmentDetail}"></textarea>
+            </div>
+
+            <!-- Payout Calculation Grid -->
+            <div style="padding:16px; border:1px solid #e4e4e7; border-radius:7px; background:#fafafa;">
+                <div style="font-size:13px; font-weight:600; margin-bottom:12px;"
+                     th:text="${lang == 'ja' ? '損害査定金額の算出' : '손해사정 금액 산출'}"></div>
+                <div class="sh-form-row-4">
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '査定損害額 (KRW)' : '사정 손해액 (원)'}"></label>
+                        <input type="number" name="assessedAmount" id="assessedInput" min="0" step="1000"
+                               th:value="${report.assessedAmount}" class="input num" oninput="recalcPayout()" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '責任割合 (%)' : '책임비율 (%)'}"></label>
+                        <input type="number" name="liabilityRatio" id="ratioInput" min="0" max="100"
+                               th:value="${report.liabilityRatio}" class="input num" oninput="recalcPayout()" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '自己負担額 (KRW)' : '자기부담금 (원)'}"></label>
+                        <input type="number" name="deductibleAmount" id="deductibleInput" min="0" step="10000"
+                               th:value="${report.deductibleAmount}" class="input num" oninput="recalcPayout()" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '認定保険金 (自動算出)' : '지급인정 보험금 (자동)'}"></label>
+                        <input type="text" id="approvedPreview" class="input num" readonly
+                               style="font-weight:600; background:#ffffff;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi-File Upload -->
+            <div style="padding:16px; border:1px solid #e4e4e7; border-radius:7px;">
+                <div style="font-size:13px; font-weight:600; margin-bottom:10px;"
+                     th:text="${lang == 'ja' ? '現場写真の追加添付 (複数選択可)' : '현장 증빙사진 추가 첨부 (다중 선택)'}"></div>
+                <div class="sh-form-row-3">
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '区分' : '사진 구분'}"></label>
+                        <select name="photoCategory" class="sh-select">
+                            <option value="DAMAGE_SPOT" th:text="#{photo.DAMAGE_SPOT}"></option>
+                            <option value="CAUSE_ORIGIN" th:text="#{photo.CAUSE_ORIGIN}"></option>
+                            <option value="SCENE_OVERVIEW" th:text="#{photo.SCENE_OVERVIEW}"></option>
+                            <option value="ESTIMATE_RECEIPT" th:text="#{photo.ESTIMATE_RECEIPT}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '画像ファイル' : '이미지 파일'}"></label>
+                        <input type="file" name="photoFiles" class="input" accept="image/*" multiple onchange="previewFiles(this)">
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '説明メモ' : '설명 캡션'}"></label>
+                        <input type="text" name="photoCaption" class="input"
+                               th:placeholder="${lang == 'ja' ? '例: 1102号室 天井漏水箇所' : '예: 1102호 거실 천장 누수 부위'}">
+                    </div>
+                </div>
+                <div id="uploadPreviewWrap" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;"></div>
+            </div>
+        </section>
+
+        <footer style="justify-content:flex-end; gap:8px; border-top:1px solid #f4f4f5; padding-top:14px;">
+            <button type="submit" name="actionType" value="draft" class="btn" data-variant="outline" th:text="#{btn.saveDraft}">下書き保存</button>
+            <button type="submit" name="actionType" value="submit" class="btn" th:text="#{btn.submitReview}">審査へ提出</button>
+        </footer>
+    </form>
+</main>
+
+<script>
+    function recalcPayout() {
+        const assessed = parseFloat(document.getElementById('assessedInput').value || '0');
+        const ratio = parseFloat(document.getElementById('ratioInput').value || '0');
+        const deductible = parseFloat(document.getElementById('deductibleInput').value || '0');
+        const result = Math.max(0, Math.round(assessed * (ratio / 100.0)) - deductible);
+        document.getElementById('approvedPreview').value = result.toLocaleString() + ' KRW';
+    }
+    function previewFiles(input) {
+        const wrap = document.getElementById('uploadPreviewWrap');
+        wrap.innerHTML = '';
+        if (!input.files) return;
+        Array.from(input.files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.height = '64px';
+                img.style.width = '96px';
+                img.style.objectFit = 'cover';
+                img.style.borderRadius = '5px';
+                img.style.border = '1px solid #e4e4e7';
+                wrap.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+    recalcPayout();
+</script>
+</body>
+</html>

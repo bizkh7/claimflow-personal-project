@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headFragment(${incidentCase.caseNumber})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbarFragment}"></header>
+
+<main class="sh-container">
+    <!-- Top Header -->
+    <div class="sh-page-header">
+        <div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                <a th:href="@{/cases}" style="font-size:13px; color:#71717a;"
+                   th:text="${lang == 'ja' ? '← 案件一覧' : '← 사건 목록'}"></a>
+                <span style="color:#d4d4d8;">/</span>
+                <span class="sh-status" th:classappend="'st-' + ${incidentCase.status}"
+                      th:text="#{'status.' + ${incidentCase.status}}"></span>
+            </div>
+            <h1 class="sh-page-title num" th:text="${incidentCase.caseNumber}">CLM-2026-0101</h1>
+            <p class="sh-page-desc">
+                <span th:text="${incidentCase.getDisplayCompanyName(lang)}"></span>
+                <span> · </span>
+                <span th:text="#{'type.' + ${incidentCase.incidentType}}"></span>
+                <span> · </span>
+                <span th:text="(${lang == 'ja' ? '提出期限 ' : '제출기한 '}) + ${incidentCase.dueDate}"></span>
+            </p>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a th:if="${isAdmin and incidentCase.status != 'APPROVED'}"
+               th:href="@{/admin/cases/{id}/edit(id=${incidentCase.caseId})}"
+               class="btn" data-variant="outline" data-size="sm"
+               th:text="${lang == 'ja' ? '受付情報編集' : '접수정보 수정'}"></a>
+            <a th:href="@{/cases/{id}/print(id=${incidentCase.caseId})}" target="_blank"
+               class="btn" data-variant="outline" data-size="sm" th:text="#{btn.printOfficial}">報告書印刷</a>
+            <a th:if="${canWriteReport}" th:href="@{/cases/{id}/report(id=${incidentCase.caseId})}"
+               class="btn" data-size="sm" th:text="#{btn.writeReport}">報告書編集</a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="sh-notice sh-notice-ok" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="sh-notice sh-notice-error" th:text="${errorMessage}"></div>
+
+    <!-- Restrained Horizontal Stepper -->
+    <div class="sh-surface" style="padding:10px 16px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="sh-steps">
+            <span class="sh-step" th:classappend="${incidentCase.status == 'RECEIVED' ? 'current' : ''}" th:text="#{status.RECEIVED}"></span>
+            <span>›</span>
+            <span class="sh-step" th:classappend="${incidentCase.status == 'INVESTIGATING' ? 'current' : ''}" th:text="#{status.INVESTIGATING}"></span>
+            <span>›</span>
+            <span class="sh-step" th:classappend="${incidentCase.status == 'REVIEW_WAITING' ? 'current' : ''}" th:text="#{status.REVIEW_WAITING}"></span>
+            <span>›</span>
+            <span class="sh-step" th:classappend="${incidentCase.status == 'UNDER_REVIEW' ? 'current' : ''}" th:text="#{status.UNDER_REVIEW}"></span>
+            <span th:if="${incidentCase.status == 'SUPPLEMENT_REQ'}">›</span>
+            <span th:if="${incidentCase.status == 'SUPPLEMENT_REQ'}" class="sh-step rejected" th:text="#{status.SUPPLEMENT_REQ}"></span>
+            <span>›</span>
+            <span class="sh-step" th:classappend="${incidentCase.status == 'APPROVED' ? 'current' : ''}" th:text="#{status.APPROVED}"></span>
+        </div>
+        <span class="num" th:classappend="${incidentCase.slaState == 'OVERDUE' ? 'sh-due-overdue' : (incidentCase.slaState == 'DUE_SOON' ? 'sh-due-soon' : 'sh-due-normal')}"
+              th:text="${incidentCase.ddayLabel}"></span>
+    </div>
+
+    <!-- Reviewer Comment Notice -->
+    <div th:if="${report != null and report.reviewerComment != null and !report.reviewerComment.isBlank()}"
+         class="sh-notice" th:classappend="${incidentCase.status == 'SUPPLEMENT_REQ' ? 'sh-notice-error' : 'sh-notice-ok'}">
+        <div style="font-weight:600; margin-bottom:2px;">
+            <span th:text="${lang == 'ja' ? '審査コメント' : '심사 검토 의견'}"></span>
+            <span style="font-weight:400; color:#71717a;" th:if="${report.reviewerName != null}"
+                  th:text="' — ' + ${report.getDisplayReviewerName(lang)}"></span>
+        </div>
+        <div th:text="${report.reviewerComment}"></div>
+    </div>
+
+    <div class="sh-grid-2">
+        <!-- Left: Case Metadata -->
+        <section class="card">
+            <header>
+                <h3 th:text="${lang == 'ja' ? '事故受付情報' : '사고 접수 정보'}"></h3>
+            </header>
+            <section>
+                <table class="sh-dl">
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '委託保険会社' : '위탁 보험사'}"></th>
+                        <td th:text="${incidentCase.getDisplayCompanyName(lang)}"></td>
+                    </tr>
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '証券番号' : '증권번호'}"></th>
+                        <td class="num" th:text="${incidentCase.policyNumber}"></td>
+                    </tr>
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '事故区分' : '사고유형'}"></th>
+                        <td th:text="#{'type.' + ${incidentCase.incidentType}}"></td>
+                    </tr>
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '被保険者' : '피보험자'}"></th>
+                        <td th:text="${incidentCase.insuredName}"></td>
+                    </tr>
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '被害者 (請求人)' : '피해자 (청구인)'}"></th>
+                        <td>
+                            <span th:text="${incidentCase.victimName}"></span>
+                            <span style="color:#71717a; font-size:12.5px;" th:if="${incidentCase.victimPhone}"
+                                  th:text="' (' + ${incidentCase.victimPhone} + ')'"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '事故発生日' : '사고발생일'}"></th>
+                        <td class="num" th:text="${incidentCase.incidentDate}"></td>
+                    </tr>
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '担当調査員' : '담당 조사관'}"></th>
+                        <td th:text="${incidentCase.getDisplayInvestigatorName(lang)}"></td>
+                    </tr>
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '現場訪問予定' : '현장방문 일정'}"></th>
+                        <td class="num">
+                            <span th:if="${incidentCase.visitStart != null}"
+                                  th:text="${#temporals.format(incidentCase.visitStart, 'yyyy-MM-dd HH:mm')} + ' – ' + ${#temporals.format(incidentCase.visitEnd, 'HH:mm')}"></span>
+                            <span th:if="${incidentCase.visitStart == null}" style="color:#a1a1aa;">—</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '発生場所' : '발생장소'}"></th>
+                        <td th:text="${incidentCase.getDisplayLocation(lang)}"></td>
+                    </tr>
+                    <tr>
+                        <th th:text="${lang == 'ja' ? '請求見積額' : '청구 추정액'}"></th>
+                        <td class="num" style="font-weight:600;"
+                            th:text="${#numbers.formatInteger(incidentCase.claimedAmount, 1, 'COMMA')} + ' KRW'"></td>
+                    </tr>
+                </table>
+
+                <div style="margin-top:14px; padding-top:14px; border-top:1px solid #f4f4f5;">
+                    <div style="font-size:12.5px; font-weight:500; color:#71717a; margin-bottom:4px;"
+                         th:text="${lang == 'ja' ? '事故概要' : '사고 접수 개요'}"></div>
+                    <div style="font-size:13.5px; color:#27272a; white-space:pre-line;"
+                         th:text="${incidentCase.getDisplaySummary(lang)}"></div>
+                </div>
+            </section>
+        </section>
+
+        <!-- Right: Investigation Report & Review -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+            <section class="card">
+                <header style="display:flex; flex-direction:row; justify-content:space-between; align-items:center;">
+                    <h3 th:text="${lang == 'ja' ? '調査・損害査定報告書' : '현장조사 · 손해사정 보고서'}"></h3>
+                    <span th:if="${report != null}" class="num" style="font-size:12.5px; color:#71717a;"
+                          th:text="(${lang == 'ja' ? '調査日 ' : '조사일 '}) + ${report.actualVisitDate}"></span>
+                </header>
+
+                <section th:if="${report == null}" style="text-align:center; padding:36px 16px;">
+                    <p style="color:#71717a; margin:0 0 14px;"
+                       th:text="${lang == 'ja' ? '調査報告書はまだ登録されていません。' : '작성된 조사보고서가 없습니다.'}"></p>
+                    <a th:if="${canWriteReport}" th:href="@{/cases/{id}/report(id=${incidentCase.caseId})}"
+                       class="btn" data-size="sm" th:text="#{btn.writeReport}">報告書編集</a>
+                </section>
+
+                <section th:if="${report != null}" style="display:flex; flex-direction:column; gap:16px;">
+                    <div>
+                        <div style="font-size:12.5px; font-weight:500; color:#71717a; margin-bottom:4px;"
+                             th:text="${lang == 'ja' ? '事故原因・現場確認' : '사고원인 및 현장확인'}"></div>
+                        <div style="font-size:13.5px; white-space:pre-line;" th:text="${report.causeDetail}"></div>
+                    </div>
+
+                    <div style="padding-top:12px; border-top:1px solid #f4f4f5;">
+                        <div style="font-size:12.5px; font-weight:500; color:#71717a; margin-bottom:4px;"
+                             th:text="${lang == 'ja' ? '賠償責任・過失判断' : '배상책임 및 과실 판단'}"></div>
+                        <div style="font-size:13.5px; white-space:pre-line;" th:text="${report.liabilityOpinion}"></div>
+                    </div>
+
+                    <div th:if="${report.damageAssessmentDetail != null}" style="padding-top:12px; border-top:1px solid #f4f4f5;">
+                        <div style="font-size:12.5px; font-weight:500; color:#71717a; margin-bottom:4px;"
+                             th:text="${lang == 'ja' ? '査定内訳' : '손해액 사정 내역'}"></div>
+                        <div style="font-size:13.5px; white-space:pre-line;" th:text="${report.damageAssessmentDetail}"></div>
+                    </div>
+
+                    <!-- Clean Financial Breakdown Table -->
+                    <div style="border:1px solid #e4e4e7; border-radius:7px; overflow:hidden;">
+                        <table class="table num" style="margin:0;">
+                            <thead>
+                            <tr style="background:#fafafa;">
+                                <th th:text="${lang == 'ja' ? '請求額' : '청구액'}"></th>
+                                <th th:text="${lang == 'ja' ? '査定損害額' : '사정 손해액'}"></th>
+                                <th th:text="${lang == 'ja' ? '責任割合' : '책임비율'}"></th>
+                                <th th:text="${lang == 'ja' ? '自己負担額' : '자기부담금'}"></th>
+                                <th style="text-align:right;" th:text="${lang == 'ja' ? '認定保険金' : '지급인정 보험금'}"></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td style="color:#71717a;" th:text="${#numbers.formatInteger(incidentCase.claimedAmount, 1, 'COMMA')}"></td>
+                                <td th:text="${#numbers.formatInteger(report.assessedAmount, 1, 'COMMA')}"></td>
+                                <td th:text="${report.liabilityRatio} + '%'"></td>
+                                <td style="color:#71717a;" th:text="'-' + ${#numbers.formatInteger(report.deductibleAmount, 1, 'COMMA')}"></td>
+                                <td style="text-align:right; font-weight:600; color:#09090b;"
+                                    th:text="${#numbers.formatInteger(report.approvedAmount, 1, 'COMMA')} + ' KRW'"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Evidence Photos -->
+                    <div style="padding-top:6px;">
+                        <div style="font-size:12.5px; font-weight:500; color:#71717a; margin-bottom:8px;"
+                             th:text="(${lang == 'ja' ? '添付写真 (' : '첨부 증빙사진 ('}) + ${#lists.size(report.photos)} + ')'"></div>
+                        <div class="sh-photo-grid" th:if="${!#lists.isEmpty(report.photos)}">
+                            <div class="sh-photo-card" th:each="ph : ${report.photos}">
+                                <a th:href="@{/uploads/{f}(f=${ph.savedName})}" target="_blank">
+                                    <img th:src="@{/uploads/{f}(f=${ph.savedName})}" alt="Evidence">
+                                </a>
+                                <div style="padding:9px 11px;">
+                                    <div style="font-size:11.5px; font-weight:600; color:#52525b; margin-bottom:2px;"
+                                         th:text="#{'photo.' + ${ph.photoCategory}}"></div>
+                                    <div style="font-size:12.5px; color:#27272a;" th:text="${ph.caption}"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(report.photos)}" style="font-size:13px; color:#a1a1aa;"
+                             th:text="${lang == 'ja' ? '添付ファイルなし' : '첨부된 사진 없음'}"></div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- ADMIN Review Action Card -->
+            <section th:if="${isAdmin and report != null and incidentCase.status != 'APPROVED'}" class="card">
+                <header style="display:flex; flex-direction:row; justify-content:space-between; align-items:center;">
+                    <h3 th:text="${lang == 'ja' ? '審査処理' : '심사 결재'}"></h3>
+                    <form th:if="${incidentCase.status == 'REVIEW_WAITING'}"
+                          th:action="@{/admin/cases/{id}/review-start(id=${incidentCase.caseId})}" method="post" style="margin:0;">
+                        <button type="submit" class="btn" data-variant="secondary" data-size="xs" th:text="#{btn.startReview}">審査開始</button>
+                    </form>
+                </header>
+                <section>
+                    <form method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <div class="field" style="margin-bottom:12px;">
+                            <textarea name="reviewerComment" class="textarea" rows="2"
+                                      th:placeholder="${lang == 'ja' ? '審査所見または差戻し理由を入力...' : '결재 의견 또는 보완요청 사유 입력...'}"
+                                      th:text="${report.reviewerComment}"></textarea>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="submit" class="btn" data-variant="outline" data-size="sm"
+                                    th:formaction="@{/admin/cases/{id}/supplement(id=${incidentCase.caseId})}"
+                                    th:text="#{btn.supplement}">差戻し</button>
+                            <button type="submit" class="btn" data-size="sm"
+                                    th:formaction="@{/admin/cases/{id}/approve(id=${incidentCase.caseId})}"
+                                    th:text="#{btn.approve}">承認する</button>
+                        </div>
+                    </form>
+                </section>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

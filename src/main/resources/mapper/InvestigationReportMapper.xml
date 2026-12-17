@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.claimflow.mapper.InvestigationReportMapper">
+
+    <select id="findByCaseId" parameterType="long" resultType="com.claimflow.dto.InvestigationReportDTO">
+        SELECT r.*,
+               a.name AS author_name,
+               a.name_ja AS author_name_ja,
+               rv.name AS reviewer_name,
+               rv.name_ja AS reviewer_name_ja
+        FROM investigation_report r
+        JOIN staff_member a ON r.author_id = a.member_id
+        LEFT JOIN staff_member rv ON r.reviewer_id = rv.member_id
+        WHERE r.case_id = #{caseId}
+    </select>
+
+    <select id="findById" parameterType="long" resultType="com.claimflow.dto.InvestigationReportDTO">
+        SELECT r.*,
+               a.name AS author_name,
+               a.name_ja AS author_name_ja,
+               rv.name AS reviewer_name,
+               rv.name_ja AS reviewer_name_ja
+        FROM investigation_report r
+        JOIN staff_member a ON r.author_id = a.member_id
+        LEFT JOIN staff_member rv ON r.reviewer_id = rv.member_id
+        WHERE r.report_id = #{reportId}
+    </select>
+
+    <insert id="insert" parameterType="com.claimflow.dto.InvestigationReportDTO" useGeneratedKeys="true" keyProperty="reportId">
+        INSERT INTO investigation_report (
+            case_id, author_id, actual_visit_date, cause_detail, liability_opinion,
+            damage_assessment_detail, assessed_amount, liability_ratio, deductible_amount,
+            approved_amount, submitted_at
+        ) VALUES (
+            #{caseId}, #{authorId}, #{actualVisitDate}, #{causeDetail}, #{liabilityOpinion},
+            #{damageAssessmentDetail}, #{assessedAmount}, #{liabilityRatio}, #{deductibleAmount},
+            #{approvedAmount}, #{submittedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.claimflow.dto.InvestigationReportDTO">
+        UPDATE investigation_report
+        SET author_id = #{authorId},
+            actual_visit_date = #{actualVisitDate},
+            cause_detail = #{causeDetail},
+            liability_opinion = #{liabilityOpinion},
+            damage_assessment_detail = #{damageAssessmentDetail},
+            assessed_amount = #{assessedAmount},
+            liability_ratio = #{liabilityRatio},
+            deductible_amount = #{deductibleAmount},
+            approved_amount = #{approvedAmount},
+            submitted_at = COALESCE(#{submittedAt}, submitted_at)
+        WHERE report_id = #{reportId}
+    </update>
+
+    <update id="updateReview">
+        UPDATE investigation_report
+        SET reviewer_id = #{reviewerId},
+            reviewer_comment = #{reviewerComment},
+            reviewed_at = NOW()
+        WHERE report_id = #{reportId}
+    </update>
+
+    <select id="findPhotosByReportId" parameterType="long" resultType="com.claimflow.dto.ReportPhotoDTO">
+        SELECT * FROM report_photo WHERE report_id = #{reportId} ORDER BY photo_id ASC
+    </select>
+
+    <select id="findPhotoById" parameterType="long" resultType="com.claimflow.dto.ReportPhotoDTO">
+        SELECT * FROM report_photo WHERE photo_id = #{photoId}
+    </select>
+
+    <insert id="insertPhoto" parameterType="com.claimflow.dto.ReportPhotoDTO" useGeneratedKeys="true" keyProperty="photoId">
+        INSERT INTO report_photo (
+            report_id, photo_category, original_name, saved_name, caption
+        ) VALUES (
+            #{reportId}, #{photoCategory}, #{originalName}, #{savedName}, #{caption}
+        )
+    </insert>
+
+    <delete id="deletePhoto" parameterType="long">
+        DELETE FROM report_photo WHERE photo_id = #{photoId}
+    </delete>
+
+</mapper>

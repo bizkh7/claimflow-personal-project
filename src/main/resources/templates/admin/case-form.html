@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headFragment(#{nav.newCase})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbarFragment}"></header>
+
+<main class="sh-container">
+    <div class="sh-page-header">
+        <div>
+            <h1 class="sh-page-title"
+                th:text="${editMode}
+                    ? (${lang == 'ja' ? '案件・訪問予定の編集' : '사건 및 방문일정 수정'})
+                    : (${lang == 'ja' ? '新規事故受付・担当者割当' : '신규 사건 접수 및 조사관 배당'})"></h1>
+            <p class="sh-page-desc"
+               th:text="${lang == 'ja' ? '担当調査員の訪問予定が既存スケジュールと重複する場合は登録できません。' : '담당 조사관의 기존 미종결 방문 일정과 시간이 겹칠 경우 등록이 차단됩니다.'}"></p>
+        </div>
+        <a th:href="@{/cases}" class="btn" data-variant="outline" data-size="sm"
+           th:text="${lang == 'ja' ? '一覧へ戻る' : '목록으로'}"></a>
+    </div>
+
+    <div th:if="${errorMessage}" class="sh-notice sh-notice-error" th:text="${errorMessage}"></div>
+
+    <div class="sh-grid-admin">
+        <form th:action="${editMode} ? @{/admin/cases/{id}/update(id=${incidentCase.caseId})} : @{/admin/cases}"
+              method="post" th:object="${incidentCase}" class="card">
+            <section style="display:flex; flex-direction:column; gap:16px; padding-top:20px;">
+                <div class="sh-form-row-3">
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '委託保険会社' : '위탁 보험사'}"></label>
+                        <select th:field="*{companyId}" class="sh-select" required>
+                            <option th:each="co : ${companies}" th:value="${co.companyId}"
+                                    th:text="${co.getDisplayName(lang)}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '事故区分' : '사고유형'}"></label>
+                        <select th:field="*{incidentType}" class="sh-select" required>
+                            <option value="WATER_LEAK" th:text="#{type.WATER_LEAK}"></option>
+                            <option value="PET_BITE" th:text="#{type.PET_BITE}"></option>
+                            <option value="MOBILITY_CONTACT" th:text="#{type.MOBILITY_CONTACT}"></option>
+                            <option value="PROPERTY_DAMAGE" th:text="#{type.PROPERTY_DAMAGE}"></option>
+                            <option value="FIRE_SMOKE" th:text="#{type.FIRE_SMOKE}"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '証券番号' : '증권번호'}"></label>
+                        <input type="text" th:field="*{policyNumber}" class="input" placeholder="SF-DL-20269901" required>
+                    </div>
+                </div>
+
+                <div class="sh-form-row-3">
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '被保険者名' : '피보험자 성명'}"></label>
+                        <input type="text" th:field="*{insuredName}" class="input" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '被害者 (請求人)' : '피해자 (청구인)'}"></label>
+                        <input type="text" th:field="*{victimName}" class="input" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '被害者連絡先' : '피해자 연락처'}"></label>
+                        <input type="text" th:field="*{victimPhone}" class="input" placeholder="010-0000-0000">
+                    </div>
+                </div>
+
+                <div class="sh-form-row-3">
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '事故発生日' : '사고발생일'}"></label>
+                        <input type="date" th:field="*{incidentDate}" class="input" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '報告書提出期限' : '보고서 제출기한'}"></label>
+                        <input type="date" th:field="*{dueDate}" class="input" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '請求見積額 (KRW)' : '청구 추정액 (원)'}"></label>
+                        <input type="number" th:field="*{claimedAmount}" min="0" step="10000" class="input num" required>
+                    </div>
+                </div>
+
+                <div style="padding:14px; border:1px solid #e4e4e7; border-radius:7px; background:#fafafa;">
+                    <div style="font-size:13px; font-weight:600; margin-bottom:10px;"
+                         th:text="${lang == 'ja' ? '担当者および訪問予定日時' : '담당 조사관 및 현장방문 예정일시'}"></div>
+                    <div class="sh-form-row-3">
+                        <div class="field">
+                            <label class="label" th:text="${lang == 'ja' ? '担当調査員' : '담당 조사관'}"></label>
+                            <select th:field="*{investigatorId}" class="sh-select" required>
+                                <option th:each="inv : ${investigators}" th:value="${inv.memberId}"
+                                        th:text="${inv.getDisplayName(lang)}"></option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label class="label" th:text="${lang == 'ja' ? '訪問開始' : '방문 시작일시'}"></label>
+                            <input type="datetime-local" name="visitStart"
+                                   th:value="${incidentCase.visitStart != null ? #temporals.format(incidentCase.visitStart, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                   class="input">
+                        </div>
+                        <div class="field">
+                            <label class="label" th:text="${lang == 'ja' ? '訪問終了' : '방문 종료일시'}"></label>
+                            <input type="datetime-local" name="visitEnd"
+                                   th:value="${incidentCase.visitEnd != null ? #temporals.format(incidentCase.visitEnd, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                   class="input">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label" th:text="${lang == 'ja' ? '事故発生場所' : '사고 발생장소'}"></label>
+                    <input type="text" th:field="*{location}" class="input" required>
+                </div>
+
+                <div class="field">
+                    <label class="label" th:text="${lang == 'ja' ? '事故受付概要' : '사고 접수 개요'}"></label>
+                    <textarea th:field="*{summary}" class="textarea" rows="3" required></textarea>
+                </div>
+            </section>
+
+            <footer style="justify-content:flex-end; border-top:1px solid #f4f4f5; padding-top:14px;">
+                <button type="submit" class="btn"
+                        th:text="${editMode} ? (${lang == 'ja' ? '変更を保存' : '수정 저장'}) : (${lang == 'ja' ? '案件を登録' : '사건 등록'})"></button>
+            </footer>
+        </form>
+
+        <!-- Clean Investigator Schedule Table -->
+        <section class="card">
+            <header>
+                <h3 th:text="${lang == 'ja' ? '登録済みの訪問予定' : '배정된 현장방문 일정'}"></h3>
+                <p th:text="${lang == 'ja' ? '同一担当者の時間帯重複チェック対象' : '동일 조사관 시간대 중복 검증 기준'}"></p>
+            </header>
+            <section style="padding:0;">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th th:text="${lang == 'ja' ? '案件番号' : '사건번호'}"></th>
+                            <th th:text="${lang == 'ja' ? '担当者' : '담당자'}"></th>
+                            <th th:text="${lang == 'ja' ? '訪問日時' : '방문일시'}"></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="sc : ${recentScheduledCases}" th:if="${sc.visitStart != null and sc.status != 'APPROVED'}">
+                            <td class="num" style="font-weight:500;" th:text="${sc.caseNumber}"></td>
+                            <td th:text="${sc.getDisplayInvestigatorName(lang)}"></td>
+                            <td class="num" style="color:#52525b; font-size:12.5px;"
+                                th:text="${#temporals.format(sc.visitStart, 'MM-dd HH:mm')} + '–' + ${#temporals.format(sc.visitEnd, 'HH:mm')}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </div>
+</main>
+</body>
+</html>

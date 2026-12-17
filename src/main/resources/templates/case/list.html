@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headFragment(#{nav.cases})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbarFragment}"></header>
+
+<main class="sh-container">
+    <div class="sh-page-header">
+        <div>
+            <h1 class="sh-page-title">
+                <span th:text="#{nav.cases}">案件一覧</span>
+                <span style="font-size:14px; font-weight:500; color:#71717a; margin-left:6px;" class="num" th:text="${totalCount}">12</span>
+            </h1>
+            <p class="sh-page-desc"
+               th:text="${lang == 'ja' ? '事故受付・現場調査・審査状況の検索および管理' : '사고 접수, 현장조사 및 심사 진행 내역 조회'}"></p>
+        </div>
+        <a th:if="${isAdmin}" th:href="@{/admin/cases/new}" class="btn" data-size="sm" th:text="#{nav.newCase}">案件登録</a>
+    </div>
+
+    <div th:if="${successMessage}" class="sh-notice sh-notice-ok" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="sh-notice sh-notice-error" th:text="${errorMessage}"></div>
+
+    <!-- Clean Minimal Status Tabs -->
+    <div class="sh-tab-row">
+        <a th:href="@{/cases}" class="sh-tab"
+           th:classappend="${(status == null or status == '') and (slaFilter == null or slaFilter == '') ? 'active' : ''}"
+           th:text="${lang == 'ja' ? 'すべて' : '전체'}"></a>
+        <a th:href="@{/cases(status='RECEIVED')}" class="sh-tab"
+           th:classappend="${status == 'RECEIVED' ? 'active' : ''}" th:text="#{status.RECEIVED}"></a>
+        <a th:href="@{/cases(status='INVESTIGATING')}" class="sh-tab"
+           th:classappend="${status == 'INVESTIGATING' ? 'active' : ''}" th:text="#{status.INVESTIGATING}"></a>
+        <a th:href="@{/cases(status='REVIEW_WAITING')}" class="sh-tab"
+           th:classappend="${status == 'REVIEW_WAITING' ? 'active' : ''}" th:text="#{status.REVIEW_WAITING}"></a>
+        <a th:href="@{/cases(status='UNDER_REVIEW')}" class="sh-tab"
+           th:classappend="${status == 'UNDER_REVIEW' ? 'active' : ''}" th:text="#{status.UNDER_REVIEW}"></a>
+        <a th:href="@{/cases(status='SUPPLEMENT_REQ')}" class="sh-tab"
+           th:classappend="${status == 'SUPPLEMENT_REQ' ? 'active' : ''}" th:text="#{status.SUPPLEMENT_REQ}"></a>
+        <a th:href="@{/cases(status='APPROVED')}" class="sh-tab"
+           th:classappend="${status == 'APPROVED' ? 'active' : ''}" th:text="#{status.APPROVED}"></a>
+        <a th:href="@{/cases(slaFilter='OVERDUE')}" class="sh-tab"
+           th:classappend="${slaFilter == 'OVERDUE' ? 'active' : ''}" th:text="#{sla.OVERDUE}"></a>
+    </div>
+
+    <!-- Compact Shadcn Toolbar Filter -->
+    <form th:action="@{/cases}" method="get" class="sh-filter-bar">
+        <input type="hidden" name="slaFilter" th:if="${slaFilter != null and slaFilter != ''}" th:value="${slaFilter}">
+        <input type="text" name="keyword" th:value="${keyword}" class="input"
+               style="max-width:260px; height:36px;"
+               th:placeholder="${lang == 'ja' ? '案件番号・被保険者・場所を検索...' : '사건번호, 피보험자, 장소 검색...'}">
+
+        <select name="status" class="sh-select" style="width:150px;">
+            <option value="" th:text="${lang == 'ja' ? 'すべての状態' : '전체 상태'}"></option>
+            <option value="RECEIVED" th:selected="${status == 'RECEIVED'}" th:text="#{status.RECEIVED}"></option>
+            <option value="INVESTIGATING" th:selected="${status == 'INVESTIGATING'}" th:text="#{status.INVESTIGATING}"></option>
+            <option value="REVIEW_WAITING" th:selected="${status == 'REVIEW_WAITING'}" th:text="#{status.REVIEW_WAITING}"></option>
+            <option value="UNDER_REVIEW" th:selected="${status == 'UNDER_REVIEW'}" th:text="#{status.UNDER_REVIEW}"></option>
+            <option value="SUPPLEMENT_REQ" th:selected="${status == 'SUPPLEMENT_REQ'}" th:text="#{status.SUPPLEMENT_REQ}"></option>
+            <option value="APPROVED" th:selected="${status == 'APPROVED'}" th:text="#{status.APPROVED}"></option>
+        </select>
+
+        <select name="companyId" class="sh-select" style="width:185px;">
+            <option value="" th:text="${lang == 'ja' ? 'すべての保険会社' : '전체 보험사'}"></option>
+            <option th:each="co : ${companies}" th:value="${co.companyId}"
+                    th:selected="${companyId == co.companyId}"
+                    th:text="${co.getDisplayName(lang)}"></option>
+        </select>
+
+        <select name="investigatorId" class="sh-select" style="width:150px;">
+            <option value="" th:text="${lang == 'ja' ? 'すべての担当者' : '전체 담당자'}"></option>
+            <option th:each="inv : ${investigators}" th:value="${inv.memberId}"
+                    th:selected="${investigatorId == inv.memberId}"
+                    th:text="${inv.name}"></option>
+        </select>
+
+        <button type="submit" class="btn" data-variant="secondary" data-size="sm" style="height:36px;" th:text="#{btn.search}">検索</button>
+        <a th:href="@{/cases}" class="btn" data-variant="ghost" data-size="sm" style="height:36px;" th:text="#{btn.reset}">リセット</a>
+    </form>
+
+    <!-- Data Table -->
+    <section class="sh-surface">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th th:text="${lang == 'ja' ? '案件番号' : '사건번호'}"></th>
+                    <th th:text="${lang == 'ja' ? '保険会社' : '보험사'}"></th>
+                    <th th:text="${lang == 'ja' ? '事故区分 / 場所' : '사고유형 / 장소'}"></th>
+                    <th th:text="${lang == 'ja' ? '被保険者・被害者' : '피보험자 · 피해자'}"></th>
+                    <th th:text="${lang == 'ja' ? '担当者 / 訪問予定' : '담당자 / 방문예정'}"></th>
+                    <th style="text-align:right;" th:text="${lang == 'ja' ? '請求額 / 認定額' : '청구액 / 인정액'}"></th>
+                    <th th:text="${lang == 'ja' ? '提出期限' : '제출기한'}"></th>
+                    <th th:text="${lang == 'ja' ? '状態' : '상태'}"></th>
+                    <th style="text-align:right;"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${cases}">
+                    <td class="num">
+                        <a th:href="@{/cases/{id}(id=${c.caseId})}" style="font-weight:600; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#d4d4d8;"
+                           th:text="${c.caseNumber}"></a>
+                        <div style="font-size:11.5px; color:#71717a;" th:text="${c.policyNumber}"></div>
+                    </td>
+                    <td th:text="${c.getDisplayCompanyName(lang)}"></td>
+                    <td>
+                        <div style="font-weight:500;" th:text="#{'type.' + ${c.incidentType}}"></div>
+                        <div style="font-size:12px; color:#71717a; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                             th:text="${c.getDisplayLocation(lang)}"></div>
+                    </td>
+                    <td>
+                        <span th:text="${c.insuredName}"></span>
+                        <span style="color:#a1a1aa;"> → </span>
+                        <span style="color:#52525b;" th:text="${c.victimName}"></span>
+                    </td>
+                    <td>
+                        <div th:text="${c.getDisplayInvestigatorName(lang)}"></div>
+                        <div class="num" style="font-size:11.5px; color:#71717a;" th:if="${c.visitStart != null}"
+                             th:text="${#temporals.format(c.visitStart, 'MM-dd HH:mm')} + '–' + ${#temporals.format(c.visitEnd, 'HH:mm')}"></div>
+                    </td>
+                    <td class="num" style="text-align:right;">
+                        <div style="color:#71717a; font-size:12.5px;" th:text="${#numbers.formatInteger(c.claimedAmount, 1, 'COMMA')}"></div>
+                        <div th:if="${c.approvedAmount != null}" style="font-weight:600; color:#09090b;"
+                             th:text="${#numbers.formatInteger(c.approvedAmount, 1, 'COMMA')}"></div>
+                    </td>
+                    <td class="num">
+                        <div th:text="${c.dueDate}"></div>
+                        <div th:if="${c.slaState == 'OVERDUE'}" class="sh-due-overdue" th:text="${c.ddayLabel}"></div>
+                        <div th:if="${c.slaState == 'DUE_SOON'}" class="sh-due-soon" th:text="${c.ddayLabel}"></div>
+                    </td>
+                    <td>
+                        <span class="sh-status" th:classappend="'st-' + ${c.status}" th:text="#{'status.' + ${c.status}}"></span>
+                    </td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        <a th:href="@{/cases/{id}(id=${c.caseId})}" class="btn" data-variant="outline" data-size="xs" th:text="#{btn.detail}">詳細</a>
+                        <a th:if="${c.reportId != null}" th:href="@{/cases/{id}/print(id=${c.caseId})}" target="_blank"
+                           class="btn" data-variant="ghost" data-size="xs" th:text="${lang == 'ja' ? '印刷' : '인쇄'}"></a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(cases)}">
+                    <td colspan="9" style="text-align:center; padding:44px 0; color:#71717a;"
+                        th:text="${lang == 'ja' ? '該当する案件がありません。' : '조건에 해당하는 사건이 없습니다.'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Minimal Shadcn Pagination Footer -->
+        <div th:if="${totalPage > 1}" style="padding:12px 18px; border-top:1px solid #e4e4e7; display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:12.5px; color:#71717a;" class="num"
+                  th:text="'Page ' + ${page} + ' / ' + ${totalPage}"></span>
+            <div style="display:flex; gap:6px;">
+                <a th:if="${page > 1}" class="btn" data-variant="outline" data-size="xs"
+                   th:href="@{/cases(page=${page - 1}, keyword=${keyword}, status=${status}, slaFilter=${slaFilter}, companyId=${companyId}, investigatorId=${investigatorId})}"
+                   th:text="${lang == 'ja' ? '前へ' : '이전'}"></a>
+                <a th:each="p : ${#numbers.sequence(1, totalPage)}"
+                   class="btn" th:attr="data-variant=${p == page ? 'default' : 'outline'}" data-size="xs"
+                   th:href="@{/cases(page=${p}, keyword=${keyword}, status=${status}, slaFilter=${slaFilter}, companyId=${companyId}, investigatorId=${investigatorId})}"
+                   th:text="${p}">1</a>
+                <a th:if="${page < totalPage}" class="btn" data-variant="outline" data-size="xs"
+                   th:href="@{/cases(page=${page + 1}, keyword=${keyword}, status=${status}, slaFilter=${slaFilter}, companyId=${companyId}, investigatorId=${investigatorId})}"
+                   th:text="${lang == 'ja' ? '次へ' : '다음'}"></a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

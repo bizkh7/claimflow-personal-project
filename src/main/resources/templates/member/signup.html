@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headFragment('Sign up')}"></head>
+<body style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 24px;">
+<div style="width:100%; max-width:480px;">
+    <div class="card">
+        <header style="display:flex; flex-direction:row; justify-content:space-between; align-items:center;">
+            <div>
+                <h2 th:text="${lang == 'ja' ? '調査員アカウント登録' : '조사관 계정 등록'}"></h2>
+                <p th:text="${lang == 'ja' ? '社員情報を入力してください。' : '기본 인사 정보를 입력해 주세요.'}"></p>
+            </div>
+            <a th:href="@{/members/login}" class="btn" data-variant="outline" data-size="sm"
+               th:text="${lang == 'ja' ? '戻る' : '돌아가기'}"></a>
+        </header>
+
+        <section>
+            <div th:if="${errorMessage}" class="sh-notice sh-notice-error" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/members/signup}" method="post" th:object="${member}" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="field">
+                    <label class="label" th:text="${lang == 'ja' ? '社員ID' : '사번 (로그인 ID)'}"></label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" th:field="*{userId}" id="signupUserId" class="input" required placeholder="inv04">
+                        <button type="button" class="btn" data-variant="outline" onclick="checkDuplicateId()"
+                                style="flex-shrink:0;" th:text="${lang == 'ja' ? '重複確認' : '중복확인'}"></button>
+                    </div>
+                    <div id="idCheckMsg" style="font-size:12px; margin-top:4px;"></div>
+                </div>
+
+                <div class="field">
+                    <label class="label" th:text="${lang == 'ja' ? 'パスワード' : '비밀번호'}"></label>
+                    <input type="password" th:field="*{password}" class="input" minlength="4" required>
+                </div>
+
+                <div class="sh-form-row-2">
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '氏名' : '성명'}"></label>
+                        <input type="text" th:field="*{name}" class="input" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '氏名 (日本語表記)' : '성명 (일본어 표기)'}"></label>
+                        <input type="text" th:field="*{nameJa}" class="input">
+                    </div>
+                </div>
+
+                <div class="sh-form-row-2">
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '所属部署' : '소속 부서'}"></label>
+                        <input type="text" th:field="*{branchName}" class="input" value="수도권 일상배상1팀" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '連絡先' : '연락처'}"></label>
+                        <input type="text" th:field="*{phone}" class="input" placeholder="010-0000-0000">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Email</label>
+                    <input type="email" th:field="*{email}" class="input" required placeholder="name@claimflow.co.kr">
+                </div>
+
+                <button type="submit" class="btn" style="width:100%; margin-top:6px;"
+                        th:text="${lang == 'ja' ? '登録する' : '계정 등록'}"></button>
+            </form>
+        </section>
+    </div>
+</div>
+<script th:inline="javascript">
+    const isJa = /*[[${lang == 'ja'}]]*/ true;
+    async function checkDuplicateId() {
+        const val = document.getElementById('signupUserId').value.trim();
+        const msgEl = document.getElementById('idCheckMsg');
+        if (!val) {
+            msgEl.style.color = '#dc2626';
+            msgEl.textContent = isJa ? '社員IDを入力してください。' : '사번을 입력하세요.';
+            return;
+        }
+        const res = await fetch('/members/check-id?userId=' + encodeURIComponent(val));
+        const data = await res.json();
+        if (data.available) {
+            msgEl.style.color = '#18181b';
+            msgEl.textContent = isJa ? '使用可能な社員IDです。' : '사용 가능한 사번입니다.';
+        } else {
+            msgEl.style.color = '#dc2626';
+            msgEl.textContent = isJa ? '既に使用されています。' : '이미 사용 중인 사번입니다.';
+        }
+    }
+</script>
+</body>
+</html>

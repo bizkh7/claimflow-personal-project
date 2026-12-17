@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.claimflow.mapper.StaffMemberMapper">
+
+    <select id="findByUserId" parameterType="string" resultType="com.claimflow.dto.StaffMemberDTO">
+        SELECT * FROM staff_member WHERE user_id = #{userId}
+    </select>
+
+    <select id="findById" parameterType="long" resultType="com.claimflow.dto.StaffMemberDTO">
+        SELECT * FROM staff_member WHERE member_id = #{memberId}
+    </select>
+
+    <select id="findAll" resultType="com.claimflow.dto.StaffMemberDTO">
+        SELECT * FROM staff_member ORDER BY role ASC, member_id ASC
+    </select>
+
+    <select id="findInvestigators" resultType="com.claimflow.dto.StaffMemberDTO">
+        SELECT * FROM staff_member WHERE enabled = TRUE ORDER BY role DESC, member_id ASC
+    </select>
+
+    <select id="countByUserId" parameterType="string" resultType="int">
+        SELECT COUNT(*) FROM staff_member WHERE user_id = #{userId}
+    </select>
+
+    <select id="countByEmail" parameterType="string" resultType="int">
+        SELECT COUNT(*) FROM staff_member WHERE email = #{email}
+    </select>
+
+    <insert id="insert" parameterType="com.claimflow.dto.StaffMemberDTO" useGeneratedKeys="true" keyProperty="memberId">
+        INSERT INTO staff_member (
+            user_id, password, name, name_ja, branch_name, branch_name_ja, email, phone, role, enabled
+        ) VALUES (
+            #{userId}, #{password}, #{name}, #{nameJa}, #{branchName}, #{branchNameJa}, #{email}, #{phone}, COALESCE(#{role}, 'USER'), TRUE
+        )
+    </insert>
+
+</mapper>

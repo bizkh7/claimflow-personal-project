@@ -1,0 +1,463 @@
+/* ClaimFlow — Minimal shadcn/ui (Zinc) Refinement Layer on top of Basecoat 1.4.6 */
+:root {
+    --radius: 0.5rem;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: #fafafa;
+    color: #09090b;
+    font-family: "Pretendard Variable", "Pretendard", "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+}
+
+a:not(.btn) {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.btn {
+    text-decoration: none;
+}
+
+.num, .tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* App Shell */
+.sh-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 54px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.sh-topbar-inner {
+    max-width: 1240px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.sh-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    color: #09090b;
+    letter-spacing: -0.02em;
+}
+
+.sh-brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: #18181b;
+    color: #fafafa;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sh-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.sh-nav-link {
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #71717a;
+    transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.sh-nav-link:hover {
+    color: #09090b;
+    background: #f4f4f5;
+}
+
+.sh-nav-link.active {
+    color: #09090b;
+    background: #f4f4f5;
+    font-weight: 600;
+}
+
+.sh-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+}
+
+.sh-container-narrow {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+}
+
+/* Page Header */
+.sh-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.sh-page-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: #09090b;
+}
+
+.sh-page-desc {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: #71717a;
+}
+
+/* Segmented Control (shadcn Tabs style) */
+.sh-segmented {
+    display: inline-flex;
+    align-items: center;
+    background: #f4f4f5;
+    padding: 3px;
+    border-radius: 7px;
+    border: 1px solid #e4e4e7;
+}
+
+.sh-seg-item {
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #71717a;
+    transition: all 0.12s ease;
+}
+
+.sh-seg-item:hover {
+    color: #09090b;
+}
+
+.sh-seg-item.active {
+    background: #ffffff;
+    color: #09090b;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Shadcn Surfaces & Metric Grid */
+.sh-surface {
+    background: #ffffff;
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.sh-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.sh-metric-card {
+    background: #ffffff;
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+a.sh-metric-card:hover {
+    border-color: #a1a1aa;
+    background: #fcfcfc;
+}
+
+.sh-metric-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #71717a;
+}
+
+.sh-metric-value {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: #09090b;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.sh-metric-sub {
+    font-size: 12px;
+    color: #71717a;
+}
+
+/* Subtle Shadcn Status Badges (Hairline outline + 6px dot) */
+.sh-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #e4e4e7;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    color: #27272a;
+    white-space: nowrap;
+}
+
+.sh-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #a1a1aa;
+}
+
+.sh-status.st-RECEIVED::before { background: #a1a1aa; }
+.sh-status.st-INVESTIGATING::before { background: #3b82f6; }
+.sh-status.st-REVIEW_WAITING::before { background: #f59e0b; }
+.sh-status.st-UNDER_REVIEW::before { background: #18181b; }
+.sh-status.st-SUPPLEMENT_REQ {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+.sh-status.st-SUPPLEMENT_REQ::before { background: #dc2626; }
+.sh-status.st-APPROVED {
+    background: #fafafa;
+    color: #52525b;
+}
+.sh-status.st-APPROVED::before { background: #10b981; }
+
+/* Due date text tag (restrained, no screaming pills) */
+.sh-due-overdue {
+    color: #dc2626;
+    font-weight: 600;
+    font-size: 12px;
+}
+.sh-due-soon {
+    color: #b45309;
+    font-weight: 500;
+    font-size: 12px;
+}
+.sh-due-normal {
+    color: #71717a;
+    font-size: 12px;
+}
+
+/* Filter Toolbar & Forms */
+.sh-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.sh-grid-2 {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.sh-grid-admin {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.sh-form-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.sh-form-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.sh-form-row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+/* Native select styled identically to Basecoat .input */
+select.sh-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    height: 36px;
+    padding: 0 30px 0 12px;
+    border-radius: var(--radius);
+    border: 1px solid #e4e4e7;
+    background-color: #ffffff;
+    color: #09090b;
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+    width: 100%;
+    background-image: var(--chevron-down-icon-50);
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    background-position: right 10px center;
+}
+
+select.sh-select:focus {
+    border-color: #a1a1aa;
+    box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.08);
+}
+
+/* Definition List Table */
+.sh-dl {
+    width: 100%;
+    border-collapse: collapse;
+}
+.sh-dl tr {
+    border-bottom: 1px solid #f4f4f5;
+}
+.sh-dl tr:last-child {
+    border-bottom: none;
+}
+.sh-dl th {
+    width: 34%;
+    padding: 9px 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #71717a;
+    text-align: left;
+    vertical-align: top;
+}
+.sh-dl td {
+    padding: 9px 0;
+    font-size: 13.5px;
+    color: #09090b;
+}
+
+/* Minimal Breadcrumb Stepper */
+.sh-steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: #a1a1aa;
+}
+.sh-step {
+    padding: 3px 9px;
+    border-radius: 5px;
+}
+.sh-step.current {
+    background: #18181b;
+    color: #fafafa;
+    font-weight: 600;
+}
+.sh-step.rejected {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    font-weight: 600;
+}
+
+/* Photo Grid */
+.sh-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+}
+.sh-photo-card {
+    border: 1px solid #e4e4e7;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #ffffff;
+}
+.sh-photo-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    display: block;
+    background: #f4f4f5;
+    border-bottom: 1px solid #e4e4e7;
+}
+
+/* Subtle Banner Notice */
+.sh-notice {
+    padding: 11px 14px;
+    border-radius: 7px;
+    border: 1px solid #e4e4e7;
+    background: #ffffff;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+.sh-notice-error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+}
+.sh-notice-ok {
+    border-color: #d4d4d8;
+    background: #fafafa;
+    color: #18181b;
+}
+
+/* Filter Tabs Row */
+.sh-tab-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e4e4e7;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+}
+.sh-tab {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #71717a;
+}
+.sh-tab:hover {
+    color: #09090b;
+    background: #f4f4f5;
+}
+.sh-tab.active {
+    background: #18181b;
+    color: #fafafa;
+}
+
+@media (max-width: 900px) {
+    .sh-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sh-grid-2, .sh-grid-admin, .sh-form-row-3, .sh-form-row-4 { grid-template-columns: 1fr; }
+}

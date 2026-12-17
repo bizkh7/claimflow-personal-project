@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headFragment(#{nav.companies})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbarFragment}"></header>
+
+<main class="sh-container">
+    <div class="sh-page-header">
+        <div>
+            <h1 class="sh-page-title" th:text="#{nav.companies}">保険会社</h1>
+            <p class="sh-page-desc"
+               th:text="${lang == 'ja' ? '委託元受保険会社および免責金額マスタの設定' : '위탁 원수보험사 및 기본 자기부담금 기준 설정'}"></p>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="sh-notice sh-notice-ok" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="sh-notice sh-notice-error" th:text="${errorMessage}"></div>
+
+    <div class="sh-grid-2">
+        <form th:action="${editMode} ? @{/admin/companies/{id}/update(id=${companyForm.companyId})} : @{/admin/companies}"
+              method="post" th:object="${companyForm}" class="card">
+            <header>
+                <h3 th:text="${editMode}
+                    ? (${lang == 'ja' ? '保険会社情報の編集' : '보험사 정보 수정'})
+                    : (${lang == 'ja' ? '保険会社の追加' : '신규 보험사 등록'})"></h3>
+            </header>
+            <section style="display:flex; flex-direction:column; gap:14px;">
+                <div class="field">
+                    <label class="label" th:text="${lang == 'ja' ? 'コード' : '보험사 코드'}"></label>
+                    <input type="text" th:field="*{companyCode}" class="input" placeholder="INS-MR" required>
+                </div>
+                <div class="field">
+                    <label class="label" th:text="${lang == 'ja' ? '会社名 (韓国語)' : '보험사명 (한글)'}"></label>
+                    <input type="text" th:field="*{name}" class="input" required>
+                </div>
+                <div class="field">
+                    <label class="label" th:text="${lang == 'ja' ? '会社名 (日本語)' : '보험사명 (일본어)'}"></label>
+                    <input type="text" th:field="*{nameJa}" class="input">
+                </div>
+                <div class="sh-form-row-2">
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '一般免責額 (KRW)' : '일반 자기부담금'}"></label>
+                        <input type="number" th:field="*{generalDeductible}" class="input num" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '漏水免責額 (KRW)' : '누수 자기부담금'}"></label>
+                        <input type="number" th:field="*{leakDeductible}" class="input num" required>
+                    </div>
+                </div>
+                <div class="sh-form-row-2">
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '担当部署' : '담당부서'}"></label>
+                        <input type="text" th:field="*{contactDept}" class="input">
+                    </div>
+                    <div class="field">
+                        <label class="label" th:text="${lang == 'ja' ? '標準処理日数' : '기본 처리기한(일)'}"></label>
+                        <input type="number" th:field="*{slaDays}" class="input num" min="1" required>
+                    </div>
+                </div>
+            </section>
+            <footer style="justify-content:flex-end; gap:8px; border-top:1px solid #f4f4f5; padding-top:14px;">
+                <a th:if="${editMode}" th:href="@{/admin/companies}" class="btn" data-variant="outline" data-size="sm"
+                   th:text="${lang == 'ja' ? 'キャンセル' : '취소'}"></a>
+                <button type="submit" class="btn" data-size="sm"
+                        th:text="${editMode} ? (${lang == 'ja' ? '保存' : '저장'}) : (${lang == 'ja' ? '追加する' : '등록'})"></button>
+            </footer>
+        </form>
+
+        <section class="sh-surface">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th th:text="${lang == 'ja' ? '保険会社名' : '보험사명'}"></th>
+                        <th style="text-align:right;" th:text="${lang == 'ja' ? '一般免責' : '일반 공제'}"></th>
+                        <th style="text-align:right;" th:text="${lang == 'ja' ? '漏水免責' : '누수 공제'}"></th>
+                        <th style="text-align:center;">SLA</th>
+                        <th style="text-align:center;" th:text="${lang == 'ja' ? '案件' : '사건수'}"></th>
+                        <th style="text-align:right;"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="co : ${companies}">
+                        <td class="num" style="font-weight:600;" th:text="${co.companyCode}"></td>
+                        <td th:text="${co.getDisplayName(lang)}"></td>
+                        <td class="num" style="text-align:right; color:#52525b;" th:text="${#numbers.formatInteger(co.generalDeductible, 1, 'COMMA')}"></td>
+                        <td class="num" style="text-align:right;" th:text="${#numbers.formatInteger(co.leakDeductible, 1, 'COMMA')}"></td>
+                        <td class="num" style="text-align:center; color:#71717a;" th:text="${co.slaDays} + 'd'"></td>
+                        <td class="num" style="text-align:center;" th:text="${co.caseCount}"></td>
+                        <td style="text-align:right; white-space:nowrap;">
+                            <a th:href="@{/admin/companies(editId=${co.companyId})}" class="btn" data-variant="outline" data-size="xs"
+                               th:text="${lang == 'ja' ? '編集' : '수정'}"></a>
+                            <form th:action="@{/admin/companies/{id}/delete(id=${co.companyId})}" method="post" style="display:inline; margin:0;">
+                                <button type="submit" class="btn" data-variant="ghost" data-size="xs"
+                                        onclick="return confirm('Delete this company?');"
+                                        th:text="${lang == 'ja' ? '削除' : '삭제'}"></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

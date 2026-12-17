@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.claimflow.mapper.IncidentCaseMapper">
+
+    <!-- 공통 동적 검색 조건 (키워드, 진행상태, SLA 기한경보, 원수보험사, 담당조사관, 사고유형) -->
+    <sql id="caseSearchWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    c.case_number LIKE CONCAT('%', #{keyword}, '%')
+                    OR c.policy_number LIKE CONCAT('%', #{keyword}, '%')
+                    OR c.insured_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR c.victim_name LIKE CONCAT('%', #{keyword}, '%')
+                    OR c.location LIKE CONCAT('%', #{keyword}, '%')
+                    OR c.location_ja LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="status != null and status != ''">
+                AND c.status = #{status}
+            </if>
+            <if test="slaFilter == 'OVERDUE'">
+                <![CDATA[
+                AND c.status != 'APPROVED' AND c.due_date < CURDATE()
+                ]]>
+            </if>
+            <if test="slaFilter == 'DUE_SOON'">
+                <![CDATA[
+                AND c.status != 'APPROVED'
+                AND c.due_date >= CURDATE()
+                AND c.due_date <= DATE_ADD(CURDATE(), INTERVAL 3 DAY)
+                ]]>
+            </if>
+            <if test="companyId != null">
+                AND c.company_id = #{companyId}
+            </if>
+            <if test="investigatorId != null">
+                AND c.investigator_id = #{investigatorId}
+            </if>
+            <if test="incidentType != null and incidentType != ''">
+                AND c.incident_type = #{incidentType}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 대시보드 전체 현황 및 SLA(기한임박/기한만료) 실시간 집계 -->
+    <select id="getDashboardSummary" resultType="com.claimflow.dto.DashboardSummaryDTO">
+        SELECT
+            COUNT(*) AS total_count,
+            COALESCE(SUM(CASE WHEN status = 'RECEIVED' THEN 1 ELSE 0 END), 0) AS received_count,
+            COALESCE(SUM(CASE WHEN status = 'INVESTIGATING' THEN 1 ELSE 0 END), 0) AS investigating_count,
+            COALESCE(SUM(CASE WHEN status = 'REVIEW_WAITING' THEN 1 ELSE 0 END), 0) AS review_waiting_count,
+            COALESCE(SUM(CASE WHEN status = 'UNDER_REVIEW' THEN 1 ELSE 0 END), 0) AS under_review_count,
+            COALESCE(SUM(CASE WHEN status = 'SUPPLEMENT_REQ' THEN 1 ELSE 0 END), 0) AS supplement_req_count,
+            COALESCE(SUM(CASE WHEN status = 'APPROVED' THEN 1 ELSE 0 END), 0) AS approved_count,
+            <![CDATA[
+            COALESCE(SUM(CASE WHEN status != 'APPROVED' AND due_date >= CURDATE() AND due_date <= DATE_ADD(CURDATE(), INTERVAL 3 DAY) THEN 1 ELSE 0 END), 0) AS due_soon_count,
+            COALESCE(SUM(CASE WHEN status != 'APPROVED' AND due_date < CURDATE() THEN 1 ELSE 0 END), 0) AS overdue_count,
+            ]]>
+            COALESCE(SUM(CASE WHEN incident_type = 'WATER_LEAK' THEN 1 ELSE 0 END), 0) AS water_leak_count,
+            COALESCE(SUM(CASE WHEN incident_type = 'PET_BITE' THEN 1 ELSE 0 END), 0) AS pet_bite_count,
+            COALESCE(SUM(CASE WHEN incident_type = 'MOBILITY_CONTACT' THEN 1 ELSE 0 END), 0) AS mobility_count,
+            COALESCE(SUM(CASE WHEN incident_type = 'PROPERTY_DAMAGE' THEN 1 ELSE 0 END), 0) AS property_damage_count,
+            COALESCE(SUM(CASE WHEN incident_type = 'FIRE_SMOKE' THEN 1 ELSE 0 END), 0) AS fire_smoke_count
+        FROM incident_case
+        <where>
+            <if test="investigatorId != null">
+                AND investigator_id = #{investigatorId}
+            </if>
+        </where>
+    </select>
+
+    <select id="countCases" resultType="int">
+        SELECT COUNT(*)
+        FROM incident_case c
+        JOIN insurer_company ic ON c.company_id = ic.company_id
+        JOIN staff_member m ON c.investigator_id = m.member_id
+        <include refid="caseSearchWhere"/>
+    </select>
+
+    <select id="findCasesPage" resultType="com.claimflow.dto.IncidentCaseDTO">
+        SELECT c.*,
+               ic.company_code,
+               ic.name AS company_name,
+               ic.name_ja AS company_name_ja,
+               ic.general_deductible,
+               ic.leak_deductible,
+               m.name AS investigator_name,
+               m.name_ja AS investigator_name_ja,
+               m.branch_name AS investigator_branch,
+               m.branch_name_ja AS investigator_branch_ja,
+               r.report_id,
+               r.approved_amount
+        FROM incident_case c
+        JOIN insurer_company ic ON c.company_id = ic.company_id
+        JOIN staff_member m ON c.investigator_id = m.member_id
+        LEFT JOIN investigation_report r ON c.case_id = r.case_id
+        <include refid="caseSearchWhere"/>
+        <![CDATA[
+        ORDER BY
+            CASE
+                WHEN c.status != 'APPROVED' AND c.due_date < CURDATE() THEN 0
+                WHEN c.status != 'APPROVED' AND c.due_date <= DATE_ADD(CURDATE(), INTERVAL 3 DAY) THEN 1
+                WHEN c.status != 'APPROVED' THEN 2
+                ELSE 3
+            END ASC,
+            c.due_date ASC,
+            c.case_id DESC
+        ]]>
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <!-- 긴급(기한만료 + 제출임박 + 보완요청) 우선 처리 대상 목록 -->
+    <select id="findUrgentCases" resultType="com.claimflow.dto.IncidentCaseDTO">
+        SELECT c.*,
+               ic.company_code,
+               ic.name AS company_name,
+               ic.name_ja AS company_name_ja,
+               m.name AS investigator_name,
+               m.name_ja AS investigator_name_ja,
+               r.report_id,
+               r.approved_amount
+        FROM incident_case c
+        JOIN insurer_company ic ON c.company_id = ic.company_id
+        JOIN staff_member m ON c.investigator_id = m.member_id
+        LEFT JOIN investigation_report r ON c.case_id = r.case_id
+        WHERE c.status != 'APPROVED'
+        <![CDATA[
+          AND (c.due_date <= DATE_ADD(CURDATE(), INTERVAL 3 DAY) OR c.status IN ('SUPPLEMENT_REQ', 'REVIEW_WAITING', 'UNDER_REVIEW'))
+        ]]>
+        <if test="investigatorId != null">
+          AND c.investigator_id = #{investigatorId}
+        </if>
+        ORDER BY c.due_date ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findById" parameterType="long" resultType="com.claimflow.dto.IncidentCaseDTO">
+        SELECT c.*,
+               ic.company_code,
+               ic.name AS company_name,
+               ic.name_ja AS company_name_ja,
+               ic.general_deductible,
+               ic.leak_deductible,
+               m.name AS investigator_name,
+               m.name_ja AS investigator_name_ja,
+               m.branch_name AS investigator_branch,
+               m.branch_name_ja AS investigator_branch_ja,
+               r.report_id,
+               r.approved_amount
+        FROM incident_case c
+        JOIN insurer_company ic ON c.company_id = ic.company_id
+        JOIN staff_member m ON c.investigator_id = m.member_id
+        LEFT JOIN investigation_report r ON c.case_id = r.case_id
+        WHERE c.case_id = #{caseId}
+    </select>
+
+    <select id="findMaxCaseNumber" resultType="string">
+        SELECT MAX(case_number) FROM incident_case
+    </select>
+
+    <!-- 핵심 규칙: 동일 조사관의 현장방문 예정일시 교차 중복 검사 -->
+    <select id="findOverlappingSchedules" resultType="com.claimflow.dto.IncidentCaseDTO">
+        SELECT c.case_id, c.case_number, c.visit_start, c.visit_end, c.location, c.location_ja,
+               m.name AS investigator_name, m.name_ja AS investigator_name_ja
+        FROM incident_case c
+        JOIN staff_member m ON c.investigator_id = m.member_id
+        <![CDATA[
+        WHERE c.investigator_id = #{investigatorId}
+          AND c.status != 'APPROVED'
+          AND c.visit_start IS NOT NULL
+          AND c.visit_end IS NOT NULL
+          AND c.visit_start < #{visitEnd}
+          AND c.visit_end > #{visitStart}
+        ]]>
+        <if test="excludeCaseId != null">
+            AND c.case_id != #{excludeCaseId}
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="com.claimflow.dto.IncidentCaseDTO" useGeneratedKeys="true" keyProperty="caseId">
+        INSERT INTO incident_case (
+            case_number, company_id, investigator_id, incident_type, policy_number,
+            insured_name, victim_name, victim_phone, incident_date, due_date,
+            visit_start, visit_end, location, location_ja, claimed_amount, summary, summary_ja, status
+        ) VALUES (
+            #{caseNumber}, #{companyId}, #{investigatorId}, #{incidentType}, #{policyNumber},
+            #{insuredName}, #{victimName}, #{victimPhone}, #{incidentDate}, #{dueDate},
+            #{visitStart}, #{visitEnd}, #{location}, #{locationJa}, #{claimedAmount}, #{summary}, #{summaryJa}, COALESCE(#{status}, 'RECEIVED')
+        )
+    </insert>
+
+    <update id="update" parameterType="com.claimflow.dto.IncidentCaseDTO">
+        UPDATE incident_case
+        SET company_id = #{companyId},
+            investigator_id = #{investigatorId},
+            incident_type = #{incidentType},
+            policy_number = #{policyNumber},
+            insured_name = #{insuredName},
+            victim_name = #{victimName},
+            victim_phone = #{victimPhone},
+            incident_date = #{incidentDate},
+            due_date = #{dueDate},
+            visit_start = #{visitStart},
+            visit_end = #{visitEnd},
+            location = #{location},
+            location_ja = COALESCE(NULLIF(#{locationJa}, ''), location_ja),
+            claimed_amount = #{claimedAmount},
+            summary = #{summary},
+            summary_ja = COALESCE(NULLIF(#{summaryJa}, ''), summary_ja)
+        WHERE case_id = #{caseId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE incident_case SET status = #{status} WHERE case_id = #{caseId}
+    </update>
+
+    <delete id="delete" parameterType="long">
+        DELETE FROM incident_case WHERE case_id = #{caseId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: headFragment('Sign in')}"></head>
+<body style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+<div style="width:100%; max-width:380px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div class="sh-brand">
+            <span class="sh-brand-mark">CF</span>
+            <span>ClaimFlow</span>
+        </div>
+        <div class="sh-segmented">
+            <a th:href="@{/members/login(lang='ja')}" class="sh-seg-item" th:classappend="${lang == 'ja' ? 'active' : ''}">JA</a>
+            <a th:href="@{/members/login(lang='ko')}" class="sh-seg-item" th:classappend="${lang == 'ko' ? 'active' : ''}">KO</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <header>
+            <h2 th:text="${lang == 'ja' ? 'ログイン' : '로그인'}">ログイン</h2>
+            <p th:text="#{app.subtitle}">賠償事故調査管理</p>
+        </header>
+
+        <section>
+            <div th:if="${param.error}" class="sh-notice sh-notice-error"
+                 th:text="${lang == 'ja' ? '社員IDまたはパスワードが一致しません。' : '사번 또는 비밀번호가 일치하지 않습니다.'}"></div>
+            <div th:if="${param.logout}" class="sh-notice sh-notice-ok"
+                 th:text="${lang == 'ja' ? 'ログアウトしました。' : '로그아웃 되었습니다.'}"></div>
+            <div th:if="${successMessage}" class="sh-notice sh-notice-ok" th:text="${successMessage}"></div>
+
+            <form th:action="@{/members/login}" method="post" id="loginForm" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="field">
+                    <label class="label" for="userIdInput" th:text="${lang == 'ja' ? '社員ID' : '사번'}">社員ID</label>
+                    <input type="text" name="userId" id="userIdInput" class="input" placeholder="inv01" required autofocus>
+                </div>
+                <div class="field">
+                    <label class="label" for="pwInput" th:text="${lang == 'ja' ? 'パスワード' : '비밀번호'}">パスワード</label>
+                    <input type="password" name="password" id="pwInput" class="input" required>
+                </div>
+                <button type="submit" class="btn" style="width:100%; margin-top:4px;"
+                        th:text="${lang == 'ja' ? 'ログイン' : '로그인'}">ログイン</button>
+            </form>
+
+            <div style="margin-top:18px; padding-top:16px; border-top:1px solid #f4f4f5;">
+                <div style="font-size:12px; color:#71717a; margin-bottom:8px;"
+                     th:text="${lang == 'ja' ? 'テストアカウント' : '테스트 계정'}"></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="fillDemo('inv01','1234')"
+                            th:text="${lang == 'ja' ? '調査員 (金 侊賢)' : '조사관 (김광현)'}"></button>
+                    <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="fillDemo('admin01','1234')"
+                            th:text="${lang == 'ja' ? '審査管理 (崔)' : '심사관리 (최심사)'}"></button>
+                </div>
+            </div>
+        </section>
+
+        <footer style="justify-content:center; border-top:1px solid #f4f4f5; padding-top:14px;">
+            <a th:href="@{/members/signup}" style="font-size:12.5px; color:#52525b; text-decoration:underline; text-underline-offset:3px;"
+               th:text="${lang == 'ja' ? '新規アカウント登録' : '신규 조사관 계정 등록'}"></a>
+        </footer>
+    </div>
+</div>
+<script>
+    function fillDemo(id, pw) {
+        document.getElementById('userIdInput').value = id;
+        document.getElementById('pwInput').value = pw;
+        document.getElementById('loginForm').submit();
+    }
+</script>
+</body>
+</html>

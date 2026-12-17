@@ -970,39 +970,8 @@ code.k {
       <h2 class="slide-title" data-ja="実装 ①：SLA期限警報ダッシュボード ＆ 訪問日程重複遮断" data-ko="구현 시연 ① : SLA 기한경보 대시보드 & 방문일정 중복 차단"></h2>
       <p class="slide-lead" data-ja="受付・審査待機・審査中・提出間近(D-3)・期限超過を一目で把握し、調査員のスケジュール衝突を未然に防ぎます。" data-ko="접수·심사대기·심사중·제출임박(D-3)·기한만료를 한눈에 파악하고 조사관의 현장방문 일정 충돌을 원천 차단합니다."></p>
 
-      <div class="grid-2">
-        <div class="mock-win" id="demoSlot1">
-          <div class="mock-bar"><span>http://localhost:8082/ (Dashboard · JA/KO)</span><span>Basecoat + MyBatis CASE SUM</span></div>
-          <div class="mock-body">
-            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px;">
-              <div style="border:1px solid #e2e8f0; border-radius:8px; padding:8px;">
-                <div style="font-size:10.5px; color:#64748b;" data-ja="全体案件" data-ko="전체 사건"></div>
-                <div style="font-size:20px; font-weight:800;">12</div>
-              </div>
-              <div style="border-left:4px solid #dc2626; background:#fff5f5; border-radius:8px; padding:8px;">
-                <div style="font-size:10.5px; color:#dc2626; font-weight:700;" data-ja="提出期限超過" data-ko="제출기간 만료"></div>
-                <div style="font-size:20px; font-weight:800; color:#dc2626;">2</div>
-              </div>
-              <div style="border-left:4px solid #f59e0b; background:#fffbeb; border-radius:8px; padding:8px;">
-                <div style="font-size:10.5px; color:#b45309; font-weight:700;" data-ja="提出間近(D-3)" data-ko="제출임박(D-3)"></div>
-                <div style="font-size:20px; font-weight:800; color:#b45309;">4</div>
-              </div>
-              <div style="border-left:4px solid #7c3aed; background:#f5f3ff; border-radius:8px; padding:8px;">
-                <div style="font-size:10.5px; color:#6d28d9; font-weight:700;" data-ja="審査待機 / 審査中" data-ko="심사대기 / 심사중"></div>
-                <div style="font-size:20px; font-weight:800; color:#6d28d9;">2 / 2</div>
-              </div>
-            </div>
-            <div style="background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; padding:9px 11px; border-radius:7px; font-size:11.5px; font-weight:700; margin-bottom:10px;">
-              [日程重複 / 일정 중복] 担当調査員（金 侊賢）に既に重なる現場調査予定があります: CLM-2026-0101 (10:00 ~ 12:00)
-            </div>
-            <table class="doc-tbl" style="margin:0; font-size:11px;">
-              <tr><th>SLA</th><th>Case No</th><th data-ja="類型" data-ko="유형"></th><th data-ja="担当" data-ko="담당"></th><th data-ja="状態" data-ko="상태"></th></tr>
-              <tr><td><span class="pill pill-red">D+2</span></td><td>CLM-2026-0103</td><td data-ja="マンション漏水" data-ko="아파트 누수"></td><td>金 侊賢</td><td><span class="pill pill-blue" data-ja="現場調査中" data-ko="현장조사중"></span></td></tr>
-              <tr><td><span class="pill pill-amber">D-Day</span></td><td>CLM-2026-0104</td><td data-ja="器物破損" data-ko="기물파손"></td><td>金 侊賢</td><td><span class="pill pill-dark" data-ja="受付・割当済" data-ko="접수·배당"></span></td></tr>
-              <tr><td><span class="pill pill-amber">D-2</span></td><td>CLM-2026-0101</td><td data-ja="温水配管漏水" data-ko="온수배관 누수"></td><td>金 侊賢</td><td><span class="pill pill-amber" data-ja="審査待機" data-ko="심사대기"></span></td></tr>
-            </table>
-          </div>
-        </div>
+      <div style="display:grid; grid-template-columns: 1.38fr 0.82fr; gap:18px; align-items:start;">
+        <div class="mock-win" id="demoSlot1"></div>
 
         <div class="card-box">
           <h3 data-ja="実装ポイント＆検証シナリオ" data-ko="핵심 구현 포인트 및 시연 흐름"></h3>
@@ -1025,50 +994,8 @@ code.k {
       <h2 class="slide-title" data-ja="実装 ②：複数証拠写真アップロード ＆ 損害査定自動計算" data-ko="구현 시연 ② : 다중 증빙사진 업로드 & 손해사정 자동 계산"></h2>
       <p class="slide-lead" data-ja="現場調査員が複数枚の証拠写真を分類付きで添付し、過失割合と免責金額から認定保険金を算出します。" data-ko="현장조사관이 여러 장의 증빙사진을 분류별로 첨부하고, 과실비율과 약관 자기부담금으로 지급보험금을 자동 산출합니다."></p>
 
-      <div class="grid-2">
-        <div class="mock-win" id="demoSlot2">
-          <div class="mock-bar"><span>http://localhost:8082/cases/1/report</span><span>List&lt;MultipartFile&gt; + UUID</span></div>
-          <div class="mock-body">
-            <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:10px; margin-bottom:10px;">
-              <div style="font-weight:700; color:#1e40af; margin-bottom:6px;" data-ja="損害査定・認定保険金 自動計算" data-ko="손해사정 지급인정 보험금 자동 계산"></div>
-              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center;">
-                <div style="background:#fff; padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
-                  <div style="font-size:10px; color:#64748b;" data-ja="査定損害額(A)" data-ko="사정손해액(A)"></div>
-                  <div style="font-weight:700;">4,200,000</div>
-                </div>
-                <div style="background:#fff; padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
-                  <div style="font-size:10px; color:#64748b;" data-ja="責任割合(B)" data-ko="책임비율(B)"></div>
-                  <div style="font-weight:700;">100 %</div>
-                </div>
-                <div style="background:#fff; padding:6px; border-radius:6px; border:1px solid #cbd5e1;">
-                  <div style="font-size:10px; color:#b91c1c;" data-ja="漏水免責額(C)" data-ko="누수 자기부담금(C)"></div>
-                  <div style="font-weight:700; color:#b91c1c;">-500,000</div>
-                </div>
-                <div style="background:#1d4ed8; color:#fff; padding:6px; border-radius:6px;">
-                  <div style="font-size:10px;" data-ja="最終認定保険金" data-ko="최종 인정보험금"></div>
-                  <div style="font-weight:800;">3,700,000 ₩</div>
-                </div>
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
-              <div style="border:1px solid #cbd5e1; border-radius:6px; padding:6px; background:#0f172a; color:#fff;">
-                <span class="pill pill-red" style="font-size:10px;">原因箇所</span>
-                <div style="font-size:10.5px; margin-top:6px; color:#7dd3fc;">Thermal IR 42.8°C</div>
-                <div style="font-size:10px; color:#cbd5e1;">温水分配器3番バルブ漏水</div>
-              </div>
-              <div style="border:1px solid #cbd5e1; border-radius:6px; padding:6px; background:#f8fafc;">
-                <span class="pill pill-amber" style="font-size:10px;">被害箇所</span>
-                <div style="font-size:10.5px; margin-top:6px; font-weight:700;">Ceiling 54.2% RH</div>
-                <div style="font-size:10px; color:#475569;">直下階天井ボード浸水</div>
-              </div>
-              <div style="border:1px solid #cbd5e1; border-radius:6px; padding:6px; background:#f8fafc;">
-                <span class="pill pill-blue" style="font-size:10px;">見積書・領収書</span>
-                <div style="font-size:10.5px; margin-top:6px; font-weight:700;">Repair Statement</div>
-                <div style="font-size:10px; color:#475569;">内装復旧・基板交換明細</div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div style="display:grid; grid-template-columns: 1.38fr 0.82fr; gap:18px; align-items:start;">
+        <div class="mock-win" id="demoSlot2"></div>
 
         <div class="card-box">
           <h3 data-ja="実装ポイント＆検証シナリオ" data-ko="핵심 구현 포인트 및 시연 흐름"></h3>
@@ -1091,37 +1018,8 @@ code.k {
       <h2 class="slide-title" data-ja="実装 ③：審査デスク決裁・差戻し ＆ A4公文報告書出力" data-ko="구현 시연 ③ : 심사데스크 결재·보완반려 & A4 공문 보고서 출력"></h2>
       <p class="slide-lead" data-ja="審査役の承認決裁後、決裁印（調査員・デスク長・最終審査）付きのA4公文様式で印刷・PDF保存できます。" data-ko="심사역 승인 결재 시 담당조사관·데스크팀장·심사결재 직인이 찍힌 A4 공문 양식으로 즉시 인쇄·PDF 저장됩니다."></p>
 
-      <div class="grid-2">
-        <div class="mock-win" id="demoSlot3">
-          <div class="mock-bar"><span>http://localhost:8082/cases/6/print (A4 Official Print)</span><span>@media print · PDF</span></div>
-          <div class="mock-body" style="background:#fff;">
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:8px;">
-              <div>
-                <div style="font-size:14px; font-weight:800;" data-ja="日常生活賠償責任 損害査定調査報告書" data-ko="일상배상책임 손해사정 현장조사 보고서"></div>
-                <div style="font-size:10.5px; color:#475569;">Doc No: CLM-2026-0106 | 東京海上日動火災保険</div>
-              </div>
-              <table style="border-collapse:collapse; text-align:center; font-size:10px;">
-                <tr>
-                  <th style="border:1px solid #0f172a; padding:2px 6px; background:#f1f5f9;" data-ja="調査員" data-ko="조사관"></th>
-                  <th style="border:1px solid #0f172a; padding:2px 6px; background:#f1f5f9;" data-ja="デスク" data-ko="팀장"></th>
-                  <th style="border:1px solid #0f172a; padding:2px 6px; background:#f1f5f9;" data-ja="審査" data-ko="심사"></th>
-                </tr>
-                <tr>
-                  <td style="border:1px solid #0f172a; height:34px; color:#dc2626; font-weight:800;">(金侊賢)</td>
-                  <td style="border:1px solid #0f172a; color:#dc2626; font-weight:800;">(確認済)</td>
-                  <td style="border:1px solid #0f172a; color:#dc2626; font-weight:800;">(承認済)</td>
-                </tr>
-              </table>
-            </div>
-            <table class="doc-tbl" style="margin:6px 0; font-size:10.5px;">
-              <tr><th>請求額</th><th>査定損害額(A)</th><th>責任割合(B)</th><th>免責額(C)</th><th style="background:#dbeafe;">最終認定保険金</th></tr>
-              <tr><td>4,200,000 ₩</td><td>3,800,000 ₩</td><td>90 %</td><td style="color:#dc2626;">-300,000 ₩</td><td style="font-weight:800; color:#1d4ed8;">3,120,000 ₩</td></tr>
-            </table>
-            <div style="font-size:10.5px; background:#ecfdf5; border:1px solid #6ee7b7; padding:6px 8px; border-radius:5px; color:#065f46;"
-                 data-ja="審査決裁所見: 湛水テスト証憑および被害者合意書・減価適用が妥当であり、最終支給承認・終結とする。"
-                 data-ko="심사결재 의견: 담수 테스트 증빙 및 피해자 합의서·감가 적용 적정함. 최종 지급 승인 종결 처리합니다."></div>
-          </div>
-        </div>
+      <div style="display:grid; grid-template-columns: 1.38fr 0.82fr; gap:18px; align-items:start;">
+        <div class="mock-win" id="demoSlot3"></div>
 
         <div class="card-box">
           <h3 data-ja="実装ポイント＆検証シナリオ" data-ko="핵심 구현 포인트 및 시연 흐름"></h3>
@@ -1431,9 +1329,8 @@ function closeDoc() {
 }
 
 /*
- * Demo Videos Configuration:
- * - YouTube URL (e.g. "https://youtu.be/xxxx" or "https://www.youtube.com/watch?v=xxxx")
- * - OR local relative mp4 path inside docs/ (e.g. "videos/demo1.mp4")
+ * Optional External Video Override (YouTube URL or local videos/demoX.mp4).
+ * When empty, renders the built-in Japanese Live Screen Auto-Player from images/demo*.png.
  */
 const DEMO_VIDEOS = {
   demoSlot1: "",
@@ -1441,23 +1338,142 @@ const DEMO_VIDEOS = {
   demoSlot3: ""
 };
 
-function applyDemoVideos() {
-  Object.entries(DEMO_VIDEOS).forEach(([slotId, url]) => {
-    if (!url || !url.trim()) return;
+const DEMO_SEQUENCES = {
+  demoSlot1: [
+    { img: "images/demo1-1.png", ja: "01/06 · ログイン画面（日本語デフォルト・JA/KO切替）", ko: "01/06 · 로그인 화면 (일본어 기본 · JA/KO 전환)" },
+    { img: "images/demo1-2.png", ja: "02/06 · 案件概要ダッシュボード（4種コア指標＆進行一覧）", ko: "02/06 · 사건 개요 대시보드 (4종 핵심 지표 및 진행 목록)" },
+    { img: "images/demo1-3.png", ja: "03/06 · 事故案件一覧（多条件動的検索・ページング）", ko: "03/06 · 사건 목록 (다중 조건 동적 검색 · 페이징)" },
+    { img: "images/demo1-4.png", ja: "04/06 · SLA「期限超過」案件のワンクリック抽出", ko: "04/06 · SLA [기한초과] 사건 필터링 조회" },
+    { img: "images/demo1-5.png", ja: "05/06 · 新規事故受付・担当調査員の訪問日時入力", ko: "05/06 · 신규 사고 접수 및 담당 조사관 방문일시 입력" },
+    { img: "images/demo1-6.png", ja: "06/06 · 同一調査員の訪問スケジュール重複を検知し割当遮断", ko: "06/06 · 동일 조사관 방문일정 중복을 감지해 배당 자동 차단" }
+  ],
+  demoSlot2: [
+    { img: "images/demo2-1.png", ja: "01/05 · 現場調査員（金 侊賢）の担当案件ダッシュボード", ko: "01/05 · 현장조사관(김광현) 배당 사건 대시보드" },
+    { img: "images/demo2-2.png", ja: "02/05 · 担当案件詳細・現場証拠写真3点の確認", ko: "02/05 · 배당 사건 상세 및 현장 증빙사진 3종 확인" },
+    { img: "images/demo2-3.png", ja: "03/05 · 調査報告書編集・添付写真管理フォーム", ko: "03/05 · 조사보고서 편집 및 다중 첨부사진 관리 화면" },
+    { img: "images/demo2-4.png", ja: "04/05 · 責任割合90%変更 → 認定保険金(3,280,000 KRW)自動算出", ko: "04/05 · 책임비율 90% 변경 → 지급인정 보험금(3,280,000 KRW) 자동 산출" },
+    { img: "images/demo2-5.png", ja: "05/05 · 審査へ提出完了（「審査待ち」へステータス遷移）", ko: "05/05 · 심사 제출 완료 ([심사대기] 상태로 전환)" }
+  ],
+  demoSlot3: [
+    { img: "images/demo3-1.png", ja: "01/05 · 審査デスク（ADMIN）決裁・差戻しパネル", ko: "01/05 · 심사데스크(ADMIN) 결재 · 보완요청 패널" },
+    { img: "images/demo3-2.png", ja: "02/05 · 「審査開始」実行 → ステータス「審査中」へ転換", ko: "02/05 · [심사 시작] 실행 → [심사중] 상태 전환" },
+    { img: "images/demo3-3.png", ja: "03/05 · 決裁所見入力＆最終承認（「承認済」確定・編集ロック）", ko: "03/05 · 결재 소견 입력 및 최종 승인 ([승인완료] 확정 · 수정 잠금)" },
+    { img: "images/demo3-4.png", ja: "04/05 · A4公文調査報告書（決裁印3欄：金 侊賢・確認済・承認済）", ko: "04/05 · A4 공문 조사보고서 상단 (결재 직인 3란: 金 侊賢 · 確認済 · 承認済)" },
+    { img: "images/demo3-5.png", ja: "05/05 · A4公文調査報告書（認定保険金明細＆現場証拠写真台帳）", ko: "05/05 · A4 공문 조사보고서 하단 (인정보험금 명세 및 현장 증빙사진 대장)" }
+  ]
+};
+
+const playerState = {};
+
+function initDemoPlayers() {
+  Object.keys(DEMO_SEQUENCES).forEach(slotId => {
+    const customUrl = DEMO_VIDEOS[slotId];
     const el = document.getElementById(slotId);
     if (!el) return;
-    const trimmed = url.trim();
-    const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([A-Za-z0-9_-]{6,})/);
-    if (ytMatch) {
-      el.innerHTML = `<iframe width="100%" height="305" src="https://www.youtube.com/embed/${ytMatch[1]}" title="Demo Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="display:block;"></iframe>`;
-    } else {
-      el.innerHTML = `<video src="${trimmed}" controls preload="metadata" style="width:100%; max-height:305px; display:block; background:#09090b;"></video>`;
+
+    if (customUrl && customUrl.trim()) {
+      const trimmed = customUrl.trim();
+      const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) {
+        el.innerHTML = `<iframe width="100%" height="360" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allowfullscreen style="display:block;"></iframe>`;
+      } else {
+        el.innerHTML = `<video src="${trimmed}" controls preload="metadata" style="width:100%; max-height:360px; display:block; background:#09090b;"></video>`;
+      }
+      return;
+    }
+
+    const frames = DEMO_SEQUENCES[slotId];
+    playerState[slotId] = { idx: 0, playing: true };
+
+    const stepBtns = frames.map((_, i) =>
+      `<button type="button" id="${slotId}-btn-${i}" onclick="setDemoFrame('${slotId}', ${i}, true)" style="border:1px solid #475569; background:${i===0?'#f8fafc':'transparent'}; color:${i===0?'#09090b':'#cbd5e1'}; border-radius:4px; padding:1px 7px; font-size:11px; font-weight:700; cursor:pointer;">${i+1}</button>`
+    ).join('');
+
+    el.innerHTML = `
+      <div class="mock-bar" style="background:#18181b; align-items:center;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" id="${slotId}-play" onclick="toggleDemoPlay('${slotId}')" style="border:1px solid #52525b; background:#27272a; color:#fafafa; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:700; cursor:pointer;">❚❚ Pause</button>
+          <div style="display:flex; gap:4px;">${stepBtns}</div>
+        </div>
+        <button type="button" onclick="zoomDemoFrame('${slotId}')" style="border:1px solid #52525b; background:transparent; color:#e4e4e7; border-radius:4px; padding:2px 8px; font-size:11px; cursor:pointer;">Zoom ↗</button>
+      </div>
+      <div style="background:#f4f4f5; position:relative; cursor:pointer;" onclick="zoomDemoFrame('${slotId}')">
+        <img id="${slotId}-img" src="${frames[0].img}" alt="Demo Frame" style="width:100%; height:335px; object-fit:contain; object-position:top center; display:block; background:#fafafa;">
+      </div>
+      <div id="${slotId}-cap" style="background:#09090b; color:#f4f4f5; padding:8px 12px; font-size:12px; font-weight:600; border-top:1px solid #27272a;"></div>
+    `;
+    renderDemoFrame(slotId);
+  });
+
+  setInterval(() => {
+    const activeSlideEl = slides[currentSlide];
+    if (!activeSlideEl) return;
+    Object.keys(playerState).forEach(slotId => {
+      const slotEl = document.getElementById(slotId);
+      if (slotEl && activeSlideEl.contains(slotEl) && playerState[slotId].playing) {
+        const frames = DEMO_SEQUENCES[slotId];
+        playerState[slotId].idx = (playerState[slotId].idx + 1) % frames.length;
+        renderDemoFrame(slotId);
+      }
+    });
+  }, 2800);
+}
+
+function renderDemoFrame(slotId) {
+  const st = playerState[slotId];
+  const frames = DEMO_SEQUENCES[slotId];
+  if (!st || !frames) return;
+  const f = frames[st.idx];
+  const imgEl = document.getElementById(`${slotId}-img`);
+  const capEl = document.getElementById(`${slotId}-cap`);
+  if (imgEl) imgEl.src = f.img;
+  if (capEl) capEl.textContent = currentLang === 'ja' ? f.ja : f.ko;
+  frames.forEach((_, i) => {
+    const b = document.getElementById(`${slotId}-btn-${i}`);
+    if (b) {
+      b.style.background = i === st.idx ? '#f8fafc' : 'transparent';
+      b.style.color = i === st.idx ? '#09090b' : '#cbd5e1';
     }
   });
 }
 
+function setDemoFrame(slotId, idx, pauseOnManual) {
+  if (!playerState[slotId]) return;
+  playerState[slotId].idx = idx;
+  if (pauseOnManual) {
+    playerState[slotId].playing = false;
+    const pb = document.getElementById(`${slotId}-play`);
+    if (pb) pb.textContent = '▶ Play';
+  }
+  renderDemoFrame(slotId);
+}
+
+function toggleDemoPlay(slotId) {
+  const st = playerState[slotId];
+  if (!st) return;
+  st.playing = !st.playing;
+  const pb = document.getElementById(`${slotId}-play`);
+  if (pb) pb.textContent = st.playing ? '❚❚ Pause' : '▶ Play';
+}
+
+function zoomDemoFrame(slotId) {
+  const st = playerState[slotId];
+  const frames = DEMO_SEQUENCES[slotId];
+  if (!st || !frames) return;
+  const f = frames[st.idx];
+  document.getElementById('modalTitle').textContent = currentLang === 'ja' ? f.ja : f.ko;
+  document.getElementById('modalContent').innerHTML = `<img src="${f.img}" style="width:100%; height:auto; border:1px solid #e4e4e7; border-radius:8px;">`;
+  document.getElementById('docModal').classList.add('open');
+}
+
+const origSetLang = setLang;
+setLang = function(lang) {
+  origSetLang(lang);
+  Object.keys(playerState).forEach(renderDemoFrame);
+};
+
+initDemoPlayers();
 setLang('ja');
-applyDemoVideos();
 </script>
 </body>
 </html>

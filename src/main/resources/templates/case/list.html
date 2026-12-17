@@ -65,11 +65,11 @@
                     th:text="${co.getDisplayName(lang)}"></option>
         </select>
 
-        <select name="investigatorId" class="sh-select" style="width:150px;">
+        <select name="investigatorId" class="sh-select" style="width:165px;">
             <option value="" th:text="${lang == 'ja' ? 'すべての担当者' : '전체 담당자'}"></option>
             <option th:each="inv : ${investigators}" th:value="${inv.memberId}"
                     th:selected="${investigatorId == inv.memberId}"
-                    th:text="${inv.name}"></option>
+                    th:text="${inv.getDisplayName(lang)}"></option>
         </select>
 
         <button type="submit" class="btn" data-variant="secondary" data-size="sm" style="height:36px;" th:text="#{btn.search}">検索</button>

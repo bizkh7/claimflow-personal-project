@@ -182,7 +182,8 @@
                 <th th:text="${lang == 'ja' ? '最終審査' : '심사결재'}"></th>
             </tr>
             <tr>
-                <td><span th:if="${report != null}" class="red-seal" th:text="${incidentCase.investigatorName}"></span></td>
+                <td><span th:if="${report != null}" class="red-seal"
+                          th:text="${lang == 'ja' and incidentCase.investigatorNameJa != null ? #strings.substringBefore(incidentCase.investigatorNameJa, ' (') : incidentCase.investigatorName}"></span></td>
                 <td><span th:if="${incidentCase.status == 'UNDER_REVIEW' or incidentCase.status == 'APPROVED'}" class="red-seal" th:text="${lang == 'ja' ? '確認済' : '검토필'}"></span></td>
                 <td><span th:if="${incidentCase.status == 'APPROVED'}" class="red-seal" th:text="${lang == 'ja' ? '承認済' : '승인필'}"></span></td>
             </tr>
